@@ -7,7 +7,7 @@
      script-src 只放行同源（本地打包的 supabase-js）＋ 下面那段内联脚本的 sha256；⛔ 许任何远程脚本、⛔ 许 unsafe-inline／unsafe-eval。
      ⚠️ 改了内联脚本（含 os_l10n_sync 重新生成文案块）后必须跑 `python3 scripts/build_admin_panel.py csp` 重算哈希，⛔ 则浏览器拒绝执行、整页空白；
         `build_admin_panel.py check` 与闸门 check_admin_no_remote_script.py 会当场拦下。 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+WZVacGgY+DdT6gN4Zjvow/z66tD5/dcad8Lk9Mybg4='; connect-src https://ptmfqxfmymhzqgpkxixm.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-w/baVxtqrO8RufAQxD5RO5kDbmg4iA9eWCb9qOpy/KQ='; connect-src https://ptmfqxfmymhzqgpkxixm.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 <title>SFK Wellness Admin Console</title>
 <style>
@@ -284,7 +284,7 @@
 <script src="vendor/supabase-js-2.117.2.umd.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok"></script>
 <script type="module">
   // <<<OS_L10N_GENERATED — 由 tool/os_l10n_sync.py 生成，⛔ 不要手改>>>
-  // 🔴 块指纹 sha256:011f048b1e610cfe —— 手改本块会被下次同步默默还原，改 os_l10n.json
+  // 🔴 块指纹 sha256:35c4021eef52e6e2 —— 手改本块会被下次同步默默还原，改 os_l10n.json
   // 真源：lib/l10n/os_l10n.json ——改那里再跑 `python3 tool/os_l10n_sync.py`。
   // ⚠️ 合规文案（免责声明那类）⛔ 不在这里，它们走 compliance_strings.json。
   const OS_L10N = {
@@ -5379,7 +5379,7 @@
     cfgInl122: { zh: "已停用", en: "Discontinued" },
     cfgInl123: { zh: "已停用", en: "Discontinued" },
     cfgInl124: { zh: "已下架（决策 6）", en: "Product withdrawn" },
-    cfgInl125: { zh: "未接入（零读者）", en: "Not wired up (no readers)" },
+    cfgInl125: { zh: "已停用：获客费改为按笔收取（预约平台费四档里的获客费率），改它不会有任何效果", en: "Retired: the customer-acquisition fee is now charged per booking (acquisition rate in the four booking-fee tiers); changing this has no effect" },
     cfgInl126: { zh: "⚠️ **已废弃，改它不会有任何效果**（FIN-5 09-08，代码零读者）。预约费率见「预约平台费（四档）」。", en: "Deprecated (FIN-5, no readers) — changing it has no effect. See \"Booking platform fees (4 tiers)\"." },
     cfgInl127: { zh: "A · C 端会员与返还", en: "A · Consumer membership & rewards" },
     cfgInl128: { zh: "B · C 端 Token 规则", en: "B · Consumer token rules" },
@@ -5415,6 +5415,12 @@
     cfgPreauthReconcileNotice: { zh: "系统每 10 分钟查一次：预授权已成功、已过期或付款页已过期，但顾客没收到对应站内消息的，会补发一次（不会重复发）。两项要一起填或一起留空；留空＝未设定＝不补发。", en: "The system checks every 10 minutes for pre-authorization results (succeeded, expired, or checkout page expired) whose in-app message the customer never received, and resends it once without duplicates. Fill in both fields or leave both empty; empty = not set = no resending." },
     cfgPreauthReconcileWindowLabel: { zh: "回看时长（小时）", en: "Look-back window (hours)" },
     cfgPreauthReconcileLimitLabel: { zh: "每轮最多补发（条）", en: "Most messages resent per run" },
+    cfgCronConsecFailLabel: { zh: "定时作业连续失败告警", en: "Consecutive scheduled-job failure alert" },
+    cfgCronConsecFailNotice: { zh: "系统每小时查一次：同一个定时作业最近连续失败达到这个次数，就发一条 P1 告警。同一段连续失败只报一次，中间成功一次后重新计数。留空＝未设定＝不检查（每天提醒一次「未设定」）。", en: "The system checks every hour: when the same scheduled job has failed this many times in a row, it raises one P1 alert. One run of failures is reported only once; a single success resets the count. Empty = not set = no check (a daily reminder that it is not set)." },
+    cfgCronConsecFailCountLabel: { zh: "连续失败次数", en: "Failures in a row" },
+    cfgShopifyAuditFailLabel: { zh: "Shopify 写入留痕失败告警", en: "Shopify write audit failure alert" },
+    cfgShopifyAuditFailNotice: { zh: "我们每次写 Shopify 店（建顾客、改标签、建删草稿单等）都会在库里留一条记录。同一个功能一小时内有这么多次记录没写进库，就发一条告警，说明这段时间的写入没有留痕。同一功能同一小时只报一次。留空＝未设定＝不按次数告警（有失败时每天提醒一次「未设定」）。", en: "Every write we make to the Shopify store (creating customers, changing tags, creating or deleting draft orders and so on) leaves a record in our database. When the same feature fails to save that record this many times within one hour, one alert is raised, meaning those writes were not recorded. One alert per feature per hour. Empty = not set = no count-based alert (a daily reminder that it is not set while failures occur)." },
+    cfgShopifyAuditFailCountLabel: { zh: "每小时失败次数", en: "Failures per hour" },
     cfgTimeoutOrderNotice: { zh: "留空＝未设定（不是 0，也没有默认值）。设定顺序：先设「Stripe 请求超时」，再设「升级折扣占位超时」，且占位超时必须比 Stripe 请求超时更长；否则读取方视为未设定、不清扫过期占位（占位会一直占着该法人的名额）。已设定占位超时后，Stripe 请求超时不能改回未设定。", en: "Empty = not set (not 0, no default). Order matters: set the Stripe request timeout first, then the upgrade-discount reservation timeout, and the reservation timeout must be longer than the Stripe request timeout. Otherwise the reader treats it as not set and does not sweep expired reservations (a reservation keeps holding that legal entity quota). Once the reservation timeout is set, the Stripe request timeout cannot be reset to not set." },
     cfgGeneralMonthlyLabel: { zh: "通用版 · 月费", en: "General · monthly price" },
     cfgGeneralSeatsLabel: { zh: "通用版 · 含席位数", en: "General · included seats" },
@@ -5576,6 +5582,16 @@
     cfgPushSwitchUnset: { zh: "未设定（关）", en: "Not set (off)" },
     cfgPushSwitchOn: { zh: "已开启", en: "On" },
     cfgPushSwitchOff: { zh: "已关闭", en: "Off" },
+    cfgAgentCheckLabel: { zh: "OS 助手合规检查", en: "OS assistant compliance check" },
+    cfgAgentCheckNotice: { zh: "开着时，OS 助手每条最终回答发出前都会过一遍检查：对可识别的具体个人下诊断、具体药名加剂量或用法，这两类会被拦下，改为给用户一句转介话术。关掉需合规岗提出、负责人核准。未设定或读不到时按「开」处理，并每天提醒一次。", en: "When on, every final answer from the OS assistant is checked before it is sent: a diagnosis of an identifiable person, or a specific drug name with a dose or usage, is stopped and replaced by a referral line. Turning it off needs a compliance proposal and owner approval. If not set or unreadable it is treated as on, with a daily reminder." },
+    cfgAgentCheckUnset: { zh: "未设定（按开处理，每天提醒）", en: "Not set (treated as on, daily reminder)" },
+    cfgAgentCheckOn: { zh: "开：每条回答发出前检查", en: "On: check every answer before sending" },
+    cfgAgentCheckOff: { zh: "关：不检查", en: "Off: no check" },
+    cfgAgentReferralLabel: { zh: "OS 助手合规转介话术", en: "OS assistant compliance referral line" },
+    cfgAgentReferralNotice: { zh: "合规检查拦下一条回答时，用户看到的就是这一句（中英文各一句，各不超过 300 字、不换行）。留空＝未设定：拦下时只显示「这次没能完成回答」的固定句，并每天提醒一次。合规岗提出、负责人核准。", en: "When the compliance check stops an answer, this is the line the user sees (one line in Chinese and one in English, up to 300 characters each, no line breaks). Empty = not set: a stopped answer shows only the fixed \"could not complete this answer\" line, with a daily reminder. Proposed by compliance, approved by the owner." },
+    cfgAgentHitAlertLabel: { zh: "OS 助手合规命中告警", en: "OS assistant compliance hit alert" },
+    cfgAgentHitAlertNotice: { zh: "同一家机构一天之内被合规检查拦下的回答超过这个次数，就发一条告警，提醒去看看这家机构的助手是不是被频繁引向诊断或用药。留空＝未设定＝不发命中告警，每天提醒一次「未设定」。", en: "When answers for the same institution are stopped by the compliance check more than this many times in one day, one alert is raised, so someone can see whether that institution's assistant is often being pushed toward diagnosis or medication. Empty = not set = no hit alert, only a daily reminder that it is not set." },
+    cfgAgentHitAlertField: { zh: "每天命中次数上限", en: "Hits per day before alerting" },
     cfgKcLabel: { zh: "iCloud 钥匙串备份入口", en: "iCloud Keychain backup entry" },
     cfgKcUnset: { zh: "未设定（目前按『关』处理，未演练前不得开）", en: "Not set (currently treated as off; do not turn on before the rehearsal is done)" },
     cfgKcOn: { zh: "已开启", en: "On" },
@@ -6059,6 +6075,45 @@
     cfgMrvRemarkUnsetNote: { zh: "未设定＝一律拒绝再标并每天提醒；它和填 0 不一样。", en: "Not set = every re-mark is refused with a daily reminder; this is different from 0." },
     cfgMrvMaxDaysLabel: { zh: "审核演示账号 · 清理期限", en: "Review accounts · clean-up deadline" },
     cfgMrvMaxDaysNotice: { zh: "标记后最长存续工作日数（含审核期＋清理期），按工作日算（周一至周五，只排除周末）。超过仍未撤销的审核标记，每天告警一次；只告警，不会自动撤销，也不影响额度。", en: "The longest a mark may stay active, in working days (review period plus clean-up; Monday to Friday, weekends excluded). A mark still active past this raises a daily alert; it only alerts, it does not release the mark or change the allowance." },
+    cfgMmgAmountsLabel: { zh: "会员商城礼包 · 数量", en: "Member shop gift · amounts" },
+    cfgMmgAmountsNotice: { zh: "每笔订阅付款领一次（续订也算一笔）的商城点数，按会员档位和计费周期分别填写。某一格留空＝该组合不送礼包。订阅购买返还发放后才可领。收入档：运营提出，财务核准后生效。", en: "Shop points granted once per subscription payment (renewals included), set per membership tier and billing period. A blank cell means no gift for that combination. Claimable once the subscription purchase reward has been credited. Revenue tier: proposed by operations, effective after finance approval." },
+    cfgMmgWindowLabel: { zh: "会员商城礼包 · 活动期", en: "Member shop gift · campaign window" },
+    cfgMmgWindowNotice: { zh: "按购买日期判（新加坡等平台时区）：开始日到结束日（两端都含当天）付款的订阅才有礼包，活动结束后照样能领。最晚领取日（含当天）可留空（不限）。开始与结束须同时填写。收入档：运营提出，财务核准后生效。", en: "Judged by purchase date in the platform time zone: subscriptions paid from the start date to the end date (both inclusive) get a gift, which stays claimable after the campaign ends. The latest claim date (inclusive) may be left blank (no limit). Start and end must be set together. Revenue tier: proposed by operations, effective after finance approval." },
+    cfgMmgHoldLabel: { zh: "会员商城礼包 · 可领等待天数", en: "Member shop gift · claim waiting days" },
+    cfgMmgHoldNotice: { zh: "付款通过商店校验后，自购买时间起满这么多天才可领。填 0＝校验通过就能领。留空＝未设定＝礼包不可领。与 AI 返点的到账等待期是两回事，互不影响。收入档：运营提出，财务核准后生效。", en: "After the payment passes store verification, the gift becomes claimable this many days after the purchase time. 0 means claimable as soon as verified. Blank means not set and the gift is not claimable. Independent of the AI token reward waiting period. Revenue tier: proposed by operations, effective after finance approval." },
+    cfgMmgHoldField: { zh: "等待天数", en: "Waiting days" },
+    cfgMmgTextLabel: { zh: "会员商城礼包 · 卡面文案", en: "Member shop gift · card copy" },
+    cfgMmgTextNotice: { zh: "钱包里礼包卡的全部文字，中英文都要填齐；未设定时钱包不显示礼包。「数量」须含 {points}，「X 天后可领」须含 {days}，任一处可用 {months}（商城点数有效期）。合规档：运营窗口起草、设计窗口复查、负责人核准。", en: "All text on the wallet gift card; fill in both Chinese and English. When unset the wallet shows no gift. \"Amount\" must contain {points} and \"claimable in X days\" must contain {days}. Compliance tier: drafted by the ops window, reviewed by the design window, approved by the principal." },
+    cfgMmgTierSmart: { zh: "智享", en: "Smart" },
+    cfgMmgTierExpert: { zh: "专享", en: "Expert" },
+    cfgMmgPerMonthly: { zh: "月付", en: "Monthly" },
+    cfgMmgPerQuarterly: { zh: "季付", en: "Quarterly" },
+    cfgMmgPerSemiannual: { zh: "半年付", en: "Semiannual" },
+    cfgMmgPerAnnual: { zh: "年付", en: "Annual" },
+    cfgMmgStartsAt: { zh: "开始日（按购买日期，含当天）", en: "Start date (purchase date, inclusive)" },
+    cfgMmgEndsAt: { zh: "结束日（按购买日期，含当天）", en: "End date (purchase date, inclusive)" },
+    cfgMmgDeadline: { zh: "最晚领取日（含当天，可留空）", en: "Latest claim date (inclusive, optional)" },
+    cfgMmgLangZh: { zh: "中文", en: "Chinese" },
+    cfgMmgLangEn: { zh: "英文", en: "English" },
+    cfgMmgFSectionTitle: { zh: "区块标题", en: "Section title" },
+    cfgMmgFTitle: { zh: "卡片标题", en: "Card title" },
+    cfgMmgFCta: { zh: "按钮", en: "Button" },
+    cfgMmgFAmount: { zh: "数量（含 {points}）", en: "Amount (with {points})" },
+    cfgMmgFAvailable: { zh: "状态：可领", en: "Status: claimable" },
+    cfgMmgFWait: { zh: "状态：X 天后可领（含 {days}）", en: "Status: claimable in X days (with {days})" },
+    cfgMmgFClaimed: { zh: "状态：已领取", en: "Status: claimed" },
+    cfgMmgFUnavailable: { zh: "状态：不可领", en: "Status: not claimable" },
+    cfgMmgFFailed: { zh: "状态：领取失败请稍后再试", en: "Status: claim failed, try again" },
+    cfgMmgFClaimedCta: { zh: "已领取后的按钮（跳 Wellness Hub）", en: "Button after claiming (opens Wellness Hub)" },
+    cfgMmgFWaitOne: { zh: "状态：恰 1 天后可领（单数）", en: "Status: claimable in 1 day (singular)" },
+    cfgSrpLabel: { zh: "订阅购买返还 · 节日限时活动", en: "Subscription purchase reward · festive promotion" },
+    cfgSrpNotice: { zh: "活动期内（按新加坡等平台时区的购买日期，开始日与结束日都含当天）的订阅付款，返还比例改按下面四档发（续订同样适用），结束后自动回到上面的现行比例。四档比例与开始、结束须同时填写；全部留空＝没有活动。收入档：运营提出，财务核准后生效。", en: "Subscription payments made during the promotion (by purchase date in the platform time zone, start and end dates both inclusive) are rewarded at the four promo ratios below (renewals included); after the end the regular ratios above apply again automatically. The four ratios, start and end must be set together; all blank means no promotion. Revenue tier: proposed by operations, effective after finance approval." },
+    cfgSrpRatio: { zh: "活动返还比例 · {p} 个月", en: "Promo reward ratio · {p} months" },
+    cfgSrpStartsAt: { zh: "开始日（按购买日期，含当天）", en: "Start date (purchase date, inclusive)" },
+    cfgSrpEndsAt: { zh: "结束日（按购买日期，含当天）", en: "End date (purchase date, inclusive)" },
+    cfgSreLabel: { zh: "订阅购买返还 · 有效期", en: "Subscription purchase reward · validity" },
+    cfgSreNotice: { zh: "订阅购买返还（AI Token）自发放日起的有效期月数，单独设定，不再与体验额度共用。留空＝订阅返还不发（不会回落到任何期限）。收入档：运营提出，财务核准后生效。", en: "Validity in months of subscription purchase rewards (AI tokens), counted from the grant date, set separately from the trial grant. Blank means the reward is not granted (no fallback period). Revenue tier: proposed by operations, effective after finance approval." },
+    cfgSreField: { zh: "有效期", en: "Validity" },
     cfgMrvMaxDaysField: { zh: "标记后最长存续工作日数", en: "Longest active period after marking (working days)" },
     mrvOverdueUnset: { zh: "清理期限未设定", en: "Clean-up deadline not set" },
     mrvOverdueInactive: { zh: "已撤销／非活跃", en: "Released or inactive" },
@@ -6072,6 +6127,14 @@
     mrvGrantNotDemo: { zh: "该账号已不是演示账号，不能发放", en: "This account is no longer a demo account, so nothing can be granted" },
     mrvGrantConfirm: { zh: "将向 {email} 发放 {n} 点（≈ S${sgd}）。确认发放？", en: "Grant {n} points (≈ S${sgd}) to {email}?" },
     mrvFoundEmail: { zh: "账号：", en: "Account: " },
+    mrvMaxDaysInvalid: { zh: "清理期限是非法值（卡 A 须填正整数），超期无法判定", en: "Clean-up deadline is invalid (card A needs a positive whole number); overdue cannot be checked" },
+    mrvPointsInvalid: { zh: "审核演示账号额度是非法值（卡 A 须填正整数），发放会被拒", en: "Review account allowance is invalid (card A needs a positive whole number); granting will be refused" },
+    mrvRemarkMaxInvalid: { zh: "撤销后允许再次标记的次数是非法值（卡 A 须填 0 或正整数），再标一律被拒", en: "Re-mark limit is invalid (card A needs 0 or a positive whole number): every re-mark is refused" },
+    mrvOverdueInvalid: { zh: "清理期限是非法值", en: "Clean-up deadline is invalid" },
+    mrvErrScopedExpiryNotSet: { zh: "商城专属点数有效月数未设定，操作被拒", en: "Mall-only points validity (months) is not set; the operation was refused" },
+    mrvErrScopedNotEnabled: { zh: "商城专属点数未开启，操作被拒", en: "Mall-only points are not enabled; the operation was refused" },
+    mrvErrCode: { zh: "操作失败（错误码：{code}）", en: "Operation failed (error code: {code})" },
+    cfgNotWiredField: { zh: "当前无运行时读取方，修改不生效。", en: "Nothing reads this value at runtime yet; changing it has no effect." },
   };
   // <<<END_OS_L10N_GENERATED>>>
 
@@ -12712,15 +12775,18 @@ const CFG_SPEC = {
   },
   'sfk_os.ai_credit_amount_min_usd': {
     group: 'G', label: osT('cfgAiCreditAmtMinLabel'), notice: osT('cfgAiCreditNotice'),
-    fields: [{ path: 'amount', label: osT('cfgAiCreditAmtMinLabel'), type: 'TUSD', affects: 'revenue' }],
+    notLive: true,   // TD-1641（TD-1665）：零运行时读取方，功能未建 ⇒ 只读＋「未启用」徽标；接上读取方时移除（td1641_not_live_cards 测试钉住）
+    fields: [{ readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'amount', label: osT('cfgAiCreditAmtMinLabel'), type: 'TUSD', affects: 'revenue' }],
   },
   'sfk_os.ai_credit_amount_max_usd': {
     group: 'G', label: osT('cfgAiCreditAmtMaxLabel'), notice: osT('cfgAiCreditNotice'),
-    fields: [{ path: 'amount', label: osT('cfgAiCreditAmtMaxLabel'), type: 'TUSD', affects: 'revenue' }],
+    notLive: true,   // TD-1641（TD-1665）：零运行时读取方，功能未建 ⇒ 只读＋「未启用」徽标；接上读取方时移除（td1641_not_live_cards 测试钉住）
+    fields: [{ readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'amount', label: osT('cfgAiCreditAmtMaxLabel'), type: 'TUSD', affects: 'revenue' }],
   },
   'sfk_os.ai_credit_amount_step_usd': {
     group: 'G', label: osT('cfgAiCreditAmtStepLabel'), notice: osT('cfgAiCreditNotice'),
-    fields: [{ path: 'amount', label: osT('cfgAiCreditAmtStepLabel'), type: 'TUSD', affects: 'revenue' }],
+    notLive: true,   // TD-1641（TD-1665）：零运行时读取方，功能未建 ⇒ 只读＋「未启用」徽标；接上读取方时移除（td1641_not_live_cards 测试钉住）
+    fields: [{ readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'amount', label: osT('cfgAiCreditAmtStepLabel'), type: 'TUSD', affects: 'revenue' }],
   },
   'sfk_os.ai_credit_validity_months': {
     group: 'G', label: osT('cfgAiCreditValidityLabel'), notice: osT('cfgAiCreditNotice'),
@@ -12728,15 +12794,17 @@ const CFG_SPEC = {
   },
   'sfk_os.ai_credit_expiry_reminder_days': {
     group: 'G', label: osT('cfgAiCreditReminderLabel'),
-    fields: [{ path: 'days', label: osT('cfgAiCreditReminderField'), type: 'T4P', unit: osT('cfgUnitDays'), affects: 'ops' }],
+    notLive: true,   // TD-1641（TD-1665）：零运行时读取方，功能未建 ⇒ 只读＋「未启用」徽标；接上读取方时移除（td1641_not_live_cards 测试钉住）
+    fields: [{ readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'days', label: osT('cfgAiCreditReminderField'), type: 'T4P', unit: osT('cfgUnitDays'), affects: 'ops' }],
   },
   'sfk_os.ai_credit_disclosure_text': {
     group: 'G', label: osT('cfgAiCreditDisclosureLabel'), notice: osT('cfgAiCreditDisclosureNotice'),
+    notLive: true,   // TD-1641（TD-1665）：零运行时读取方，功能未建 ⇒ 只读＋「未启用」徽标；接上读取方时移除（td1641_not_live_cards 测试钉住）
     fields: [
-      { path: 'version', label: osT('cfgAiCreditDiscVersionField'), type: 'LINE', affects: 'liability' },
-      { path: 'expiry', label: osT('cfgAiCreditDiscExpiryField'), type: 'LINE', affects: 'liability' },
-      { path: 'no_refund', label: osT('cfgAiCreditDiscNoRefundField'), type: 'LINE', affects: 'liability' },
-      { path: 'close_account', label: osT('cfgAiCreditDiscCloseField'), type: 'LINE', affects: 'liability' },
+      { readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'version', label: osT('cfgAiCreditDiscVersionField'), type: 'LINE', affects: 'liability' },
+      { readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'expiry', label: osT('cfgAiCreditDiscExpiryField'), type: 'LINE', affects: 'liability' },
+      { readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'no_refund', label: osT('cfgAiCreditDiscNoRefundField'), type: 'LINE', affects: 'liability' },
+      { readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'close_account', label: osT('cfgAiCreditDiscCloseField'), type: 'LINE', affects: 'liability' },
     ],
   },
   'sfk_os.booking_autocapture_hours': {
@@ -13634,11 +13702,13 @@ const CFG_SPEC = {
   // 〔TD-377 机构钱包 C／D 前置〕两个数值键留空＝未设定（⛔ 提供点数折扣／⛔ 自动回补）；开关在 F 组，会计回函归档前保持关
   'procurement.reward_points_max_discount_ratio': {
     group: 'G', label: osT('cfgInstPointsRatioLabel'),
-    fields: [{ path: 'ratio', label: osT('cfgInstPointsRatioField'), type: 'T2', affects: 'institution' }],
+    notLive: true,   // TD-1641（TD-1662）：零运行时读取方，功能未建 ⇒ 只读＋「未启用」徽标；接上读取方时移除（td1641_not_live_cards 测试钉住）
+    fields: [{ readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'ratio', label: osT('cfgInstPointsRatioField'), type: 'T2', affects: 'institution' }],
   },
   'procurement.reward_points_draft_reversal_days': {
     group: 'G', label: osT('cfgInstPointsReversalLabel'),
-    fields: [{ path: 'days', label: osT('cfgInstPointsReversalField'), type: 'T4', unit: osT('cfgUnitDays'), affects: 'institution' }],
+    notLive: true,   // TD-1641（TD-1662）：零运行时读取方，功能未建 ⇒ 只读＋「未启用」徽标；接上读取方时移除（td1641_not_live_cards 测试钉住）
+    fields: [{ readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'days', label: osT('cfgInstPointsReversalField'), type: 'T4', unit: osT('cfgUnitDays'), affects: 'institution' }],
   },
   // ═══ 〔第 33 号 Q1 加量包 TD-361〕8 个收入档键（运营提出、财务核准）＋ 功能开关；〔W1〕Agent 两个上限键 ═══
   //   ⚠️ 全部「留空＝未设定」：金额／系数未设定 ⇒ ⛔ 能购买、加量包⛔ 可用；有效期未设定 ⇒ ⛔ 过期；Agent 上限未设定 ⇒ ⛔ 挂工具（各自告警）。
@@ -13673,11 +13743,13 @@ const CFG_SPEC = {
   },
   'sfk_os.ai_topup_refund_window_days': {
     group: 'G', label: osT('cfgTopupRefundLabel'),
-    fields: [{ path: 'days', label: osT('cfgTopupRefundField'), type: 'T4', unit: osT('cfgUnitDays'), affects: 'institution' }],
+    notLive: true,   // TD-1641（TD-1663）：零运行时读取方，功能未建 ⇒ 只读＋「未启用」徽标；接上读取方时移除（td1641_not_live_cards 测试钉住）
+    fields: [{ readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'days', label: osT('cfgTopupRefundField'), type: 'T4', unit: osT('cfgUnitDays'), affects: 'institution' }],
   },
   'sfk_os.ai_topup_shortfall_weekly_threshold': {
     group: 'G', label: osT('cfgTopupShortfallLabel'),
-    fields: [{ path: 'tokens', label: osT('cfgTopupShortfallField'), type: 'T3', affects: 'liability' }],
+    notLive: true,   // TD-1641（TD-1664）：零运行时读取方，功能未建 ⇒ 只读＋「未启用」徽标；接上读取方时移除（td1641_not_live_cards 测试钉住）
+    fields: [{ readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'tokens', label: osT('cfgTopupShortfallField'), type: 'T3', affects: 'liability' }],
   },
   'sfk_os.ai_topup_tax': {
     group: 'G', label: osT('cfgTopupTaxLabel'),
@@ -13968,7 +14040,8 @@ const CFG_SPEC = {
   },
   'partner.click_rate_limit': {
     group: 'C', label: osT('cfgPartnerClickLabel'),
-    fields: [{ path: 'per_minute', label: osT('cfgPartnerClickField'), type: 'T4',
+    notLive: true,   // TD-1641（TD-1661）：零运行时读取方，功能未建 ⇒ 只读＋「未启用」徽标；接上读取方时移除（td1641_not_live_cards 测试钉住）
+    fields: [{ readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'per_minute', label: osT('cfgPartnerClickField'), type: 'T4',
       unit: osT('cfgUnitTimes'), affects: 'ops' }],
   },
   // 🔴 TD-875（2026-10-29）：本键零运行时读取方，链接归因未实现 ⇒ 卡片说明明示「当前未接入，设值不产生效果」；实现与否另报创始人（涉佣金归属）。
@@ -14303,6 +14376,34 @@ const CFG_SPEC = {
     submitConfirm: () => osT('cfgXlConfirm'),
     fields: [{ path: '', label: osT('cfgXlLabel'), type: 'XLINES', affects: 'c_end' }],
   },
+  // 🔴 TD-1562 会员商城礼包三张卡（收入档两张：运营提出、财务核准；文案卡合规档：运营窗口起草、设计窗口复查、负责人核准）。读取方＝库内 fn_member_mall_gift_offers／_claim（迁移 20261126110000），
+  //   字段路径与库内形状触发器 fn_validate_member_mall_gift_shape 逐字相同；⛔ 写默认／推荐值，⛔ 写死区间。
+  'member_mall_gift.amounts': {
+    group: 'T', label: osT('cfgMmgAmountsLabel'), notice: osT('cfgMmgAmountsNotice'),
+    fields: [['smart', 'cfgMmgTierSmart'], ['expert', 'cfgMmgTierExpert']].flatMap(([t, tl]) =>
+      [['monthly', 'cfgMmgPerMonthly'], ['quarterly', 'cfgMmgPerQuarterly'], ['semiannual', 'cfgMmgPerSemiannual'], ['annual', 'cfgMmgPerAnnual']].map(([pd, pl]) =>
+        ({ path: `${t}.${pd}`, label: `${osT(tl)} · ${osT(pl)}`, type: 'T4P', unit: osT('cfgUnitPoints'), affects: 'liability' }))),
+  },
+  'member_mall_gift.window': {
+    group: 'T', label: osT('cfgMmgWindowLabel'), notice: osT('cfgMmgWindowNotice'),
+    fields: [
+      { path: 'starts_at', label: osT('cfgMmgStartsAt'), type: 'DATE8', affects: 'liability' },
+      { path: 'ends_at', label: osT('cfgMmgEndsAt'), type: 'DATE8', affects: 'liability' },
+      { path: 'claim_deadline', label: osT('cfgMmgDeadline'), type: 'DATE8', affects: 'liability' },
+    ],
+  },
+  'member_mall_gift.claim_hold_days': {
+    group: 'T', label: osT('cfgMmgHoldLabel'), notice: osT('cfgMmgHoldNotice'),
+    fields: [{ path: 'days', label: osT('cfgMmgHoldField'), type: 'T4', unit: osT('cfgUnitDays'), affects: 'liability' }],
+  },
+  'member_mall_gift.card_text': {
+    group: 'T', label: osT('cfgMmgTextLabel'), notice: osT('cfgMmgTextNotice'),
+    fields: [['zh', 'cfgMmgLangZh'], ['en', 'cfgMmgLangEn']].flatMap(([lg, ll]) =>
+      [['section_title', 'cfgMmgFSectionTitle', 60], ['title', 'cfgMmgFTitle', 60], ['cta', 'cfgMmgFCta', 60], ['claimed_cta', 'cfgMmgFClaimedCta', 60], ['amount', 'cfgMmgFAmount', 280],
+       ['subtitle_available', 'cfgMmgFAvailable', 280], ['subtitle_wait', 'cfgMmgFWait', 280], ['subtitle_wait_one', 'cfgMmgFWaitOne', 280], ['subtitle_claimed', 'cfgMmgFClaimed', 280],
+       ['subtitle_unavailable', 'cfgMmgFUnavailable', 280], ['subtitle_failed', 'cfgMmgFFailed', 280]].map(([fk, fl, mx]) =>
+        ({ path: `text.${lg}.${fk}`, label: `${osT(ll)} · ${osT(fl)}`, type: 'STRL', maxLen: mx, affects: 'compliance' }))),
+  },
   // 🔴 TD-1540 A（卡 A，契约 SFK_TD1527b_后台接口契约与具名卡要求_线3给线4 v0.3.1）：审核演示账号三个具名框。读取方＝库内 fn_mall_review_*（线3，迁移 20261124170000／190100）。
   //   未设定态单独显示，⛔ 用 0 兼任（points／max_days 用 T4P：0 被拒；remark_max 用 T4：0 是有意义的设定＝不许再标）；⛔ 写默认／推荐值。
   'token_mall.review_account_points': {
@@ -14633,6 +14734,20 @@ const CFG_SPEC = {
       { path: 'effective_from', label: osT('cfgInl049'), type: 'T6', affects: 'liability' },
     ],
   },
+  // 🔴 TD-1559 订阅返还节日限时活动＋单独有效期（收入档：运营提出、财务核准）。读取方＝库内 fn_subscription_reward_ratio／fn_token_grant_expires_at（迁移 20261125110000），
+  //   字段路径与库内形状触发器 fn_validate_subscription_reward_promo_shape 逐字相同；⛔ 写默认／推荐值，⛔ 写死区间。
+  'subscription_purchase_reward_ratio.promo': {
+    group: 'A', label: osT('cfgSrpLabel'), notice: osT('cfgSrpNotice'),
+    fields: [
+      ...PERIODS.map((p) => ({ path: `ratios.${p}`, label: osT('cfgSrpRatio').replace('{p}', () => p), type: 'T2', affects: 'liability' })),
+      { path: 'starts_at', label: osT('cfgSrpStartsAt'), type: 'DATE8', affects: 'liability' },
+      { path: 'ends_at', label: osT('cfgSrpEndsAt'), type: 'DATE8', affects: 'liability' },
+    ],
+  },
+  'token_rules.subscription_reward_expiry_months': {
+    group: 'A', label: osT('cfgSreLabel'), notice: osT('cfgSreNotice'),
+    fields: [{ path: 'months', label: osT('cfgSreField'), type: 'T4P', unit: osT('cfgUnitMonths'), affects: 'liability' }],
+  },
   'referral_subscription_commission_rate': {
     group: 'A', label: osT('cfgInl050'),
     fields: [
@@ -14803,6 +14918,25 @@ const CFG_SPEC = {
     ],
   },
 
+  // TD-1609（TD-327 OS 助手合规关卡）两张合规档卡：保存路径＝fn_config_compliance_update（合规岗提出、负责人岗核准）；两键⛔ 进普通可写清单（迁移 20261126140100 已入两步审批范围）。
+  // GOV-1 ⑤ 运行时读取方：_shared/os_agent_compliance.ts loadComplianceEnabled（只认显式 false 才关；null／读不到 ⇒ 按开＋config_not_set）与 loadReferralCopy（{zh,en}，空串等于未设定）。
+  'sfk_os.agent_compliance_check': {
+    group: 'D', label: osT('cfgAgentCheckLabel'),
+    notice: osT('cfgAgentCheckNotice'),
+    fields: [
+      { path: 'enabled', label: osT('cfgAgentCheckLabel'), type: 'BOOL3', affects: 'compliance',
+        stateLabels: { unset: osT('cfgAgentCheckUnset'), true: osT('cfgAgentCheckOn'), false: osT('cfgAgentCheckOff') } },
+    ],
+  },
+  'cs.copy.agent_compliance_referral': {
+    group: 'D', label: osT('cfgAgentReferralLabel'),
+    notice: osT('cfgAgentReferralNotice'),
+    fields: [
+      { path: 'zh', label: osT('cfgCopyZhField'), type: 'LINE', affects: 'compliance' },
+      { path: 'en', label: osT('cfgCopyEnField'), type: 'LINE', affects: 'compliance' },
+    ],
+  },
+
   // iCloud 钥匙串备份入口开关（TD-1355；设计窗口 11-13／11-19 裁定：合规档三态，null＝关）。保存路径＝fn_config_compliance_update（合规岗提出、负责人岗核准，开与关都走两步）；⛔ 进普通可写清单。
   // GOV-1 自检：① 具名三态单选 ② 合规岗自己改得动 ③ 「未设定（关）」态≠false（文案写明目前按关处理、未演练前不得开） ④ 两步审批（涉及助记词恢复路径）
   //   ⑤ 运行时读取方＝App lib/seed_phrase_backup/keychain_flag.dart 经 platform_config 直读，读的就是这个键的 value.value（只认布尔 true）；键在 fn_client_readable_config_keys。
@@ -14901,11 +15035,12 @@ const CFG_SPEC = {
   // ① 大额退款提示阈值
   'sfk_os.refund_large_amount_alert_sgd': {
     group: 'B', label: osT('cfgRefundLargeLabel'),
+    notLive: true,   // TD-1641（TD-1667）：零运行时读取方，功能未建 ⇒ 只读＋「未启用」徽标；接上读取方时移除（td1641_not_live_cards 测试钉住）
     notice: osT('cfgRefundLargeNotice'),
     fields: [
       // 🔴 **未设定 ≠ 0**：⚠️ 填 0 会变成「每一笔退款都提示」⇒ 📌 那是常态化红，人会开始忽略。
       //   ⭐ 留空 ＝ 未设定 ＝ 不提示（`GOV-1` 达标线③）。
-      { path: 'amount_sgd', label: osT('cfgRefundLargeField'), type: 'T1',
+      { readonly: true, path: 'amount_sgd', label: osT('cfgRefundLargeField'), type: 'T1',
         fieldNotice: osT('cfgRefundLargeUnset'), affects: 'institution' },
     ],
   },
@@ -15282,7 +15417,31 @@ const CFG_SPEC = {
       { path: 'batch_limit', label: osT('cfgPreauthReconcileLimitLabel'), type: 'T4P', unit: osT('cfgUnitMessages'), affects: 'ops' },
     ],
   },
+  // TD-1601 定时作业连续失败告警：读取方（唯一）fn_cron_consecutive_failure_scan（迁移 20261126160100，fn_reward_anomaly_cfg_int('ops.cron_consecutive_failure_threshold','count',1)），值 {"count"}，整数 ≥1；留空＝未设定＝哨兵不评估任何作业、每天只提醒一次未设定。运营档单人改（⛔ 双人复核）。
+  'ops.cron_consecutive_failure_threshold': {
+    group: 'C', label: osT('cfgCronConsecFailLabel'),
+    notice: osT('cfgCronConsecFailNotice'),
+    fields: [
+      { path: 'count', label: osT('cfgCronConsecFailCountLabel'), type: 'T4P', unit: osT('cfgUnitTimes'), affects: 'ops' },
+    ],
+  },
+  // TD-1602 Shopify 写入留痕失败告警：读取方（唯一）fn_shopify_write_audit_failed（迁移 20261127040000，fn_reward_anomaly_cfg_int('ops.shopify_write_audit_fail_alert','per_hour',1)），值 {"per_hour"}，整数 ≥1；留空＝未设定＝不按次数告警。运营档单人改（⛔ 双人复核）。
+  'ops.shopify_write_audit_fail_alert': {
+    group: 'C', label: osT('cfgShopifyAuditFailLabel'),
+    notice: osT('cfgShopifyAuditFailNotice'),
+    fields: [
+      { path: 'per_hour', label: osT('cfgShopifyAuditFailCountLabel'), type: 'T4P', unit: osT('cfgUnitTimes'), affects: 'ops' },
+    ],
+  },
   // TD-1080 切片 B 返工：注册选「其他」行业时自填文本的最大字数。读取方 sfk-os-institution-register（readPositiveIntConfigOrAlert，字段 max_chars，正整数）；留空＝未设定＝选「其他」的注册被拒绝并告警（⛔ 默认数字、⛔ 0 兼任）。
+  // TD-1609（TD-327）命中频次告警阈值：运营档、单人改；读取方 _shared/os_agent_compliance.ts（cfg.value.threshold 须是 ≥1 的整数，否则 config_not_set、⛔ 发命中告警），值 {"threshold"}。
+  'sfk_os.agent_compliance_hit_alert_daily': {
+    group: 'C', label: osT('cfgAgentHitAlertLabel'),
+    notice: osT('cfgAgentHitAlertNotice'),
+    fields: [
+      { path: 'threshold', label: osT('cfgAgentHitAlertField'), type: 'T4P', unit: osT('cfgUnitTimes'), affects: 'ops' },
+    ],
+  },
   'sfk_os.industry_other_text_max': {
     group: 'C', label: osT('cfgIndustryOtherMaxLabel'),
     fields: [
@@ -15327,13 +15486,14 @@ const CFG_SPEC = {
   // 〔TD-936〕用券订单佣金率 X —— 平台顾客用了机构本地券时，佣金率取 min(档位率, X)。⛔ 写死任何率／区间；未设定＝不参与（⛔ 当 0）。
   'sfk_os.coupon_order_commission_rate': {
     group: 'M', label: osT('cfgCouponCommLabel'),
+    notLive: true,   // TD-1641（TD-1659）：零运行时读取方，功能未建 ⇒ 只读＋「未启用」徽标；接上读取方时移除（td1641_not_live_cards 测试钉住）
     notice: osT('cfgCouponCommNotice'),
     fields: [
-      { path: 'rate', configuredPath: 'rateConfigured',
+      { readonly: true, path: 'rate', configuredPath: 'rateConfigured',
         policyMinPath: 'ratePolicyMin', policyMaxPath: 'ratePolicyMax',
         label: osT('cfgCouponCommRate'), type: 'T2', affects: 'institution', fieldNotice: osT('cfgCouponCommRateNotice') },
-      { path: 'ratePolicyMin', label: osT('cfgCouponCommPolMin'), type: 'T2', affects: 'institution' },
-      { path: 'ratePolicyMax', label: osT('cfgCouponCommPolMax'), type: 'T2', affects: 'institution' },
+      { readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'ratePolicyMin', label: osT('cfgCouponCommPolMin'), type: 'T2', affects: 'institution' },
+      { readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'ratePolicyMax', label: osT('cfgCouponCommPolMax'), type: 'T2', affects: 'institution' },
     ],
     crossCheck: (v) => cfgPromoMinGtMax(v, 'ratePolicyMin', 'ratePolicyMax') ? 'minGtMax' : null,
   },
@@ -16519,7 +16679,7 @@ function cfgFieldInput(keyName, f, value, disabled, all) {
   const policyText = (typeof pMin === 'number' || typeof pMax === 'number')
     ? `${osT('cfgPolicyRange')}${fmtRange(pMin)} – ${fmtRange(pMax)}` : '';
   return `
-    <div class="cfg-field" data-key="${escapeHtml(keyName)}" data-path="${escapeHtml(f.path)}" data-type="${f.type}" data-id="${id}"${f.options ? ` data-options="${escapeHtml(JSON.stringify(f.options))}"` : ''}${f.maxLen ? ` data-max-len="${Number(f.maxLen)}"` : ''}${f.domainStrict ? ' data-domain-strict="1"' : ''}${t.input === 'datetime-local' && typeof raw === 'string' ? ` data-orig="${escapeHtml(raw)}"` : ''}${f.configuredPath ? ` data-configured-path="${escapeHtml(f.configuredPath)}"` : ''}${f.disabledPath ? ` data-disabled-path="${escapeHtml(f.disabledPath)}"` : ''}${f.omitWhenEmpty ? ' data-omit-empty="1"' : ''}${t.input === 'platrows' ? ` data-base="${escapeHtml(JSON.stringify(t.toInput(raw)))}"` : ''}${typeof pMin === 'number' ? ` data-policy-min="${pMin}"` : ''}${typeof pMax === 'number' ? ` data-policy-max="${pMax}"` : ''}>
+    <div class="cfg-field" data-key="${escapeHtml(keyName)}" data-path="${escapeHtml(f.path)}" data-type="${f.type}" data-id="${id}"${f.options ? ` data-options="${escapeHtml(JSON.stringify(f.options))}"` : ''}${f.maxLen ? ` data-max-len="${Number(f.maxLen)}"` : ''}${f.domainStrict ? ' data-domain-strict="1"' : ''}${f.requiredCode ? ` data-required-code="${escapeHtml(String(f.requiredCode))}"` : ''}${t.input === 'datetime-local' && typeof raw === 'string' ? ` data-orig="${escapeHtml(raw)}"` : ''}${f.configuredPath ? ` data-configured-path="${escapeHtml(f.configuredPath)}"` : ''}${f.disabledPath ? ` data-disabled-path="${escapeHtml(f.disabledPath)}"` : ''}${f.omitWhenEmpty ? ' data-omit-empty="1"' : ''}${t.input === 'platrows' ? ` data-base="${escapeHtml(JSON.stringify(t.toInput(raw)))}"` : ''}${typeof pMin === 'number' ? ` data-policy-min="${pMin}"` : ''}${typeof pMax === 'number' ? ` data-policy-max="${pMax}"` : ''}>
       <div class="cfg-field-label">${escapeHtml(pick(f.label) || f.path || keyName)}</div>
       <div class="cfg-field-input">
         ${t.prefix ? `<span class="cfg-unit">${escapeHtml(unit)}</span>` : ''}
@@ -17236,6 +17396,8 @@ function cfgReadField(el) {
   const f = { type: el.dataset.type, path: el.dataset.path };
   const t = CFG_TYPES[f.type];
   const node = el.querySelector(`#${CSS.escape(el.dataset.id)}`);
+  // 〔TD-904 补〕ROWS 的列规格随控件渲染在 data-spec 上；读回与 t.check 都要用（⛔ 漏传 ⇒ 点提交抛 TypeError、状态行不出一个字）
+  if (t.input === 'rows') f.rows = cfgRowsSpecFromBox(node);
   let v;
   if (t.input === 'checkbox') v = t.parse(node.checked);
   else if (t.input === 'orderedToggle') {
@@ -17370,7 +17532,10 @@ function cfgReadField(el) {
   if (t.input === 'datetime-local' && el.dataset.orig && node.value === t.toInput(el.dataset.orig)) v = el.dataset.orig;
   // 🔴 2026-09-22 修（TD-129 #10 顺带查出）：原写 `options: undefined` ⇒ 下拉类（TEXT）字段校验永远报「只能从清单里选」，
   //   ⚠️ 即选了清单里的值也存⛔ 了（告警分级「默认级别」那一格同样中招）。⇒ 选项随字段渲染进 data-options，这里读回来校验。
-  const spec = { ...f, options: el.dataset.options ? JSON.parse(el.dataset.options) : undefined, maxLen: el.dataset.maxLen ? Number(el.dataset.maxLen) : undefined, domainStrict: el.dataset.domainStrict === '1' };
+  const spec = { ...f, options: el.dataset.options ? JSON.parse(el.dataset.options) : undefined, maxLen: el.dataset.maxLen ? Number(el.dataset.maxLen) : undefined, domainStrict: el.dataset.domainStrict === '1',
+    // 🔴 TD-1650（与 TD-1622 同病：卡上的规格没随控件渲染出来，读回时 f 里就没有它 ⇒ t.check 里 `f.requiredCode` 永远是 undefined、拦截永不触发）：
+    //   「必含项」随字段渲染进 data-required-code，这里读回来交给 ORDERED 的 check（退款原因「其他」不可停用）。
+    requiredCode: el.dataset.requiredCode || undefined };
   const errCode = t.check(v, spec);
   return { v, err: errCode ? pick(CFG_ERR[errCode]) : null };
 }
@@ -18669,7 +18834,7 @@ function renderSubscriptionActions(data) {
       </div>
       <p class="muted" style="font-size:12px">
         ${osT('adminSubDangerNote')}
-        <code>ops.subscription_extend_max_days</code>${escapeHtml(osT('adminSubDangerNoteTail'))}
+        <code>ops.subscription_extend_max_period</code>${escapeHtml(osT('adminSubDangerNoteTail'))}
       </p>` : ''}
     <p id="subActionStatus" class="status"></p>`;
 }
@@ -20194,7 +20359,10 @@ function renderSfkOsToolsTab(el) {
 const MRV_MARK_LABEL = { marked: 'mrvMarkDone', already: 'mrvMarkAlready', remark_limit_not_set: 'mrvRemarkLimitNotSet', remark_limit_reached: 'mrvRemarkLimitReached' };
 const MRV_GRANT_LABEL = { granted: 'mrvGrantDone', already: 'mrvGrantAlready', not_configured: 'mrvGrantNotConfigured', not_marked: 'mrvNotMarked', not_demo: 'mrvGrantNotDemo' };   // 取值与 fn_mall_review_grant（20261124190100）逐个对齐，契约测试 check_td1540_mall_review_contract.ts 钉
 const MRV_ERROR_LABEL = { INVALID_TARGET: 'mrvErrInvalidTarget', INVALID_EMAIL: 'mrvErrInvalidEmail', NOT_FOUND: 'mrvErrNotFound', NOT_DEMO: 'mrvErrNotDemo',
-  REASON_REQUIRED: 'mrvErrReasonRequired', REASON_TOO_LONG: 'mrvErrReasonRequired', UNKNOWN_ACTION: 'mrvErrUnknown', PERMISSION_DENIED: 'mrvErrPermission' };   // 对照线3 Edge（term/l3-td1527b 53a2925e0）实际错误码
+  REASON_REQUIRED: 'mrvErrReasonRequired', REASON_TOO_LONG: 'mrvErrReasonRequired', UNKNOWN_ACTION: 'mrvErrUnknown', PERMISSION_DENIED: 'mrvErrPermission',
+  // TD-1554：TD-1527e 后半起 grant／release（及 mark 的其余情况）把库码原样透传；这里只给意思已有现成文案的码配文案，其余走 mrvErrCode 兜底并原样显示码
+  MALL_REVIEW_NOT_DEMO: 'mrvErrNotDemo', MALL_REVIEW_NO_PROFILE: 'mrvErrNotFound', MALL_REVIEW_REASON_REQUIRED: 'mrvErrReasonRequired', MALL_REVIEW_NOT_MARKED: 'mrvNotMarked',
+  MALL_SCOPED_EXPIRY_NOT_SET: 'mrvErrScopedExpiryNotSet', MALL_SCOPED_NOT_ENABLED: 'mrvErrScopedNotEnabled' };   // 对照线3 Edge（term/l3-td1527b 53a2925e0）实际错误码
 const MRV_REASON_MIN = 2, MRV_REASON_MAX = 500;   // 🔵 与 Edge 校验同口径（契约 v0.2「理由 2–500 字」；界面先拦，判据仍在服务端）
 function mrvReasonOk(r) { const n = Array.from(String(r ?? '').trim()).length; return n >= MRV_REASON_MIN && n <= MRV_REASON_MAX; }   // 按码点计，与库里 char_length 同口径（Edge 侧由线3 对齐，设计窗口 11-25 复核第 5 项）
 // 结果 ⇒ {key, n, ok}：key 是文案键（未知状态 ⇒ null，调用方原样显示码，⛔ 吞成「成功」）；ok 只在真成功时为 true
@@ -20212,13 +20380,24 @@ function mrvText(res) { if (!res.key) return osT('mrvUnknownStatus').replace('{s
 function mrvErrorKey(err) { const code = String(err?.errorCode ?? String(err?.message ?? '').split(':')[0]).trim(); return Object.prototype.hasOwnProperty.call(MRV_ERROR_LABEL, code) ? MRV_ERROR_LABEL[code] : null; }
 // 超期：库内按工作日判，列表行带 overdue（布尔）；界面⛔ 自己用日历天数算
 function mrvOverdue(item) { return item?.overdue === true && !item?.released_at; }
-// overdue 为 null 时写明原因（⛔ 显示成「未超期」）：unset＝期限未设定、inactive＝已撤销／非活跃、check_failed＝判定失败；其余 ⇒ 不写
-const MRV_OVERDUE_REASON_LABEL = { unset: 'mrvOverdueUnset', inactive: 'mrvOverdueInactive', check_failed: 'mrvOverdueCheckFailed' };
+// overdue 为 null 时写明原因（⛔ 显示成「未超期」）：unset＝期限未设定、invalid＝期限是非法值、inactive＝已撤销／非活跃、check_failed＝判定失败；其余 ⇒ 不写
+const MRV_OVERDUE_REASON_LABEL = { unset: 'mrvOverdueUnset', invalid: 'mrvOverdueInvalid', inactive: 'mrvOverdueInactive', check_failed: 'mrvOverdueCheckFailed' };   // invalid＝期限是非法值（TD-1554）
 function mrvOverdueNoteKey(item) { return item?.overdue === null || item?.overdue === undefined ? (MRV_OVERDUE_REASON_LABEL[item?.overdue_reason] ?? null) : null; }
 // 账号已删：user_id 为 null，改认 user_id_snapshot；这种行⛔ 给操作按钮（没有可操作的账号）
 function mrvRowUser(item) { return item?.user_id ?? null; }
-// 再标上限：remark_max_set===false 或 remark_max 为 null ⇒ 未设定（与 0 不同）
-function mrvRemarkMaxText(d) { return d?.remark_max_set === true && Number.isInteger(d?.remark_max) ? osT('mrvRemarkMax').replace('{n}', () => String(d.remark_max)) : null; }
+// TD-1554：卡 A 三个键的状态 ok／unset／invalid——回包带 *_state 一律以它为准；缺 *_state（旧版 Edge）⇒ 按旧字段推（旧版分不出非法值，只有 ok／unset）
+const MRV_CFG_STATES = new Set(['ok', 'unset', 'invalid']);
+function mrvCfgState(d, key) {
+  const st = d?.[key + '_state'];
+  if (st !== undefined) return MRV_CFG_STATES.has(st) ? st : 'invalid';   // 带了但不认识 ⇒ 按非法值显示（⛔ 当成已设定）
+  if (key === 'max_days') return d?.max_days == null ? 'unset' : 'ok';
+  if (key === 'remark_max') return d?.remark_max_set === true && Number.isInteger(d?.remark_max) ? 'ok' : 'unset';
+  return d?.points_set === true ? 'ok' : 'unset';
+}
+const MRV_CFG_LABEL = { max_days: { unset: 'mrvMaxDaysUnset', invalid: 'mrvMaxDaysInvalid' }, points: { unset: 'mrvPointsUnset', invalid: 'mrvPointsInvalid' }, remark_max: { unset: 'mrvRemarkMaxUnset', invalid: 'mrvRemarkMaxInvalid' } };
+function mrvCfgNoteKey(d, key) { const st = mrvCfgState(d, key); return st === 'ok' ? null : MRV_CFG_LABEL[key][st]; }
+// 再标上限：状态 ok 且 remark_max 为整数才显示（0 合法，与未设定不同）
+function mrvRemarkMaxText(d) { return mrvCfgState(d, 'remark_max') === 'ok' && Number.isInteger(d?.remark_max) ? osT('mrvRemarkMax').replace('{n}', () => String(d.remark_max)) : null; }
 // 已标记次数：null＝统计失败（⛔ 当 0）
 function mrvMarkCountText(item) { return Number.isInteger(item?.mark_count) ? String(item.mark_count) : osT('mrvMarkCountFailed'); }
 // 找号结果回显：页面自己对输入的邮箱脱敏（首字符＋***＋@域名），⛔ 回显全文
@@ -20239,7 +20418,8 @@ function mrvNum(v) { return (typeof v === 'number' && Number.isFinite(v)) ? Stri
 function mrvSayErr(el, err) {
   el.classList.add('error');
   const k = mrvErrorKey(err);
-  el.textContent = k ? osT(k) : osT('adminCommonFailed') + (err?.message ?? '');
+  const code = String(err?.errorCode ?? '').trim();
+  el.textContent = k ? osT(k) : /^[A-Z][A-Z0-9_]+$/.test(code) ? osT('mrvErrCode').replace('{code}', () => code) : osT('adminCommonFailed') + (err?.message ?? '');   // TD-1554：没配文案的码走兜底并原样显示码
 }
 function mrvSay(el, res) { el.classList.toggle('error', !res.ok); el.textContent = mrvText(res); }
 function mrvRowHtml(it) {
@@ -20259,9 +20439,10 @@ function mrvRowHtml(it) {
 }
 function mrvListHtml(d) {
   const items = Array.isArray(d?.items) ? d.items : [];
-  return `${d?.max_days == null ? `<p class="status error">${escapeHtml(osT('mrvMaxDaysUnset'))}</p>` : `<p class="muted">${escapeHtml(osT('mrvMaxDays').replace('{n}', () => String(d.max_days)))}</p>`}
-    ${d?.points_set === true ? '' : `<p class="status error">${escapeHtml(osT('mrvPointsUnset'))}</p>`}
-    ${mrvRemarkMaxText(d) ? `<p class="muted">${escapeHtml(mrvRemarkMaxText(d))}</p>` : `<p class="status error">${escapeHtml(osT('mrvRemarkMaxUnset'))}</p>`}
+  const mdk = mrvCfgNoteKey(d, 'max_days'), ptk = mrvCfgNoteKey(d, 'points'), rmk = mrvCfgNoteKey(d, 'remark_max');
+  return `${mdk || !Number.isInteger(d?.max_days) ? `<p class="status error">${escapeHtml(osT(mdk || 'mrvMaxDaysUnset'))}</p>` : `<p class="muted">${escapeHtml(osT('mrvMaxDays').replace('{n}', () => String(d.max_days)))}</p>`}
+    ${ptk ? `<p class="status error">${escapeHtml(osT(ptk))}</p>` : ''}
+    ${mrvRemarkMaxText(d) ? `<p class="muted">${escapeHtml(mrvRemarkMaxText(d))}</p>` : `<p class="status error">${escapeHtml(osT(rmk || 'mrvRemarkMaxUnset'))}</p>`}
     ${items.length ? `<table class="data-table"><thead><tr><th>${escapeHtml(osT('mrvColEmail'))}</th><th>${escapeHtml(osT('mrvColMarkedAt'))}</th>
       <th>${escapeHtml(osT('mrvColMarkCount'))}</th><th>${escapeHtml(osT('mrvColGranted'))}</th><th>${escapeHtml(osT('mrvColAvailable'))}</th><th>${escapeHtml(osT('mrvColOpenOrders'))}</th>
       <th>${escapeHtml(osT('mrvColState'))}</th><th></th></tr></thead><tbody>${items.map(mrvRowHtml).join('')}</tbody></table>`
