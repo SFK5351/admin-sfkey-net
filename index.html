@@ -7,7 +7,7 @@
      script-src 只放行同源（本地打包的 supabase-js）＋ 下面那段内联脚本的 sha256；⛔ 许任何远程脚本、⛔ 许 unsafe-inline／unsafe-eval。
      ⚠️ 改了内联脚本（含 os_l10n_sync 重新生成文案块）后必须跑 `python3 scripts/build_admin_panel.py csp` 重算哈希，⛔ 则浏览器拒绝执行、整页空白；
         `build_admin_panel.py check` 与闸门 check_admin_no_remote_script.py 会当场拦下。 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-w/baVxtqrO8RufAQxD5RO5kDbmg4iA9eWCb9qOpy/KQ='; connect-src https://ptmfqxfmymhzqgpkxixm.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6+mS5YE/chFZ8smLLjDXz7HckrlvIlxbD3UolCK9lwg='; connect-src https://ptmfqxfmymhzqgpkxixm.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 <title>SFK Wellness Admin Console</title>
 <style>
@@ -284,7 +284,7 @@
 <script src="vendor/supabase-js-2.117.2.umd.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok"></script>
 <script type="module">
   // <<<OS_L10N_GENERATED — 由 tool/os_l10n_sync.py 生成，⛔ 不要手改>>>
-  // 🔴 块指纹 sha256:35c4021eef52e6e2 —— 手改本块会被下次同步默默还原，改 os_l10n.json
+  // 🔴 块指纹 sha256:639793c50bc9356b —— 手改本块会被下次同步默默还原，改 os_l10n.json
   // 真源：lib/l10n/os_l10n.json ——改那里再跑 `python3 tool/os_l10n_sync.py`。
   // ⚠️ 合规文案（免责声明那类）⛔ 不在这里，它们走 compliance_strings.json。
   const OS_L10N = {
@@ -6135,6 +6135,170 @@
     mrvErrScopedNotEnabled: { zh: "商城专属点数未开启，操作被拒", en: "Mall-only points are not enabled; the operation was refused" },
     mrvErrCode: { zh: "操作失败（错误码：{code}）", en: "Operation failed (error code: {code})" },
     cfgNotWiredField: { zh: "当前无运行时读取方，修改不生效。", en: "Nothing reads this value at runtime yet; changing it has no effect." },
+    cfgWalSecEnLabel: { zh: "钱包页下发内容 · 总开关", en: "Wallet page server content · master switch" },
+    cfgWalSecEnNotice: { zh: "⚠️ 只有选「开」才会下发。未设定或「关」⇒ 钱包里整块不显示（内容位、商城奖励点数、会员礼包都不显示）。开之前，下面的缓存时长、旧缓存上限、违禁词表三张卡也要设好，缺一张同样整块不显示。", en: "⚠️ Content is delivered only when set to On. Not set or Off ⇒ nothing is shown in the wallet (content slots, Shop reward points and member gifts). The cache time, stale-cache limit and forbidden-term cards below must be set too; if any one is missing, nothing is shown." },
+    cfgWalSecEnField: { zh: "是否下发", en: "Deliver content" },
+    cfgWalSecEnUnset: { zh: "未设定：整块不显示", en: "Not set: nothing is shown" },
+    cfgWalSecEnOn: { zh: "开：下发", en: "On: deliver" },
+    cfgWalSecEnOff: { zh: "关：整块不显示", en: "Off: nothing is shown" },
+    cfgWalSecTtlLabel: { zh: "钱包页下发内容 · 手机缓存时长", en: "Wallet page server content · app cache time" },
+    cfgWalSecTtlNotice: { zh: "手机上拿到的内容多少秒内不再重新取。留空＝「未设定」⇒ 整块不显示（总开关开着也一样）。调小＝改动更快生效，请求更多。「网络失败时旧缓存上限」不能短于这一把，否则整块不显示；两把要同时调大，先调旧缓存上限；同时调小，先调这一把。", en: "How many seconds the app keeps the content before fetching again. Blank = NOT SET ⇒ nothing is shown (even with the master switch On). Lower = changes show sooner, more requests. The 'old cache limit on network failure' must not be shorter than this, or the whole section is hidden. To raise both, change the stale-cache limit first; to lower both, change this one first." },
+    cfgWalSecTtlField: { zh: "缓存多少秒", en: "Cache time" },
+    cfgWalSecStaleLabel: { zh: "钱包页下发内容 · 网络失败时旧缓存上限", en: "Wallet page server content · stale-cache limit" },
+    cfgWalSecStaleNotice: { zh: "手机取不到新内容时，旧内容最多还能显示多少秒。不能短于「缓存时长」，否则整块不显示。留空＝「未设定」⇒ 整块不显示（总开关开着也一样）。两把要同时调大，先调这一把；同时调小，先调缓存时长。", en: "When the app cannot fetch new content, how long the old content may still be shown. Must not be shorter than the cache time, or the whole section is hidden. Blank = NOT SET ⇒ nothing is shown (even with the master switch On). To raise both, change this one first; to lower both, change the cache time first." },
+    cfgWalSecStaleField: { zh: "旧内容最多显示多少秒", en: "Show old content for at most" },
+    cfgWalSecTermsLabel: { zh: "钱包页下发内容 · 违禁词表", en: "Wallet page server content · forbidden terms" },
+    cfgWalSecTermsNotice: { zh: "⚠️ 词表须先过合规再填。下发的每一个字都会查：命中一个词，整块（商城奖励点数、会员礼包也在内）都不显示。多个词用顿号或逗号分隔。留空＝「未设定」⇒ 整块不显示，也不能提出新内容。改词表之后，请用一个有商城奖励点数的测试账号打开一次钱包确认还在。", en: "⚠️ The list must be cleared by compliance before it is entered. Every delivered word is checked: one hit and the whole block (Shop reward points and member gifts included) is hidden. Separate terms with commas. Blank = NOT SET ⇒ nothing is shown and no new content can be proposed. After changing the list, open the wallet once with a test account that has Shop reward points to confirm it is still there." },
+    cfgWalSecTermsField: { zh: "违禁词", en: "Forbidden terms" },
+    cfgWalSecRateLabel: { zh: "钱包页限速 · 每人请求上限", en: "Wallet page rate limit · requests per person" },
+    cfgWalSecRateNotice: { zh: "每个人在一个时间窗内最多能取多少次钱包内容，超过的当次不给内容。两格都要填；都留空＝「未设定」⇒ 不限速，并提示未设定。", en: "How many times each person may fetch wallet content within one time window; requests over the limit get no content. Fill in both; both blank = NOT SET ⇒ no limit, with a not-set reminder." },
+    cfgWalSecRateMax: { zh: "一个时间窗内最多请求", en: "Max requests per window" },
+    cfgWalSecRateWin: { zh: "时间窗长度", en: "Window length" },
+    cfgErrWalSecPair: { zh: "旧缓存上限（{stale} 秒）会短于缓存时长（{ttl} 秒），整块会不显示，没有提交。同时调大先调旧缓存上限，同时调小先调缓存时长。", en: "The stale-cache limit ({stale} s) would be shorter than the cache time ({ttl} s) and the whole section would be hidden, so nothing was submitted. To raise both, change the stale-cache limit first; to lower both, change the cache time first." },
+    cfgErrWalSecRatePair: { zh: "两格要么都填，要么都留空。", en: "Fill in both boxes or leave both blank." },
+    vrwTab: { zh: "访问员名单", en: "Surveyors" },
+    vrwTitle: { zh: "访问员奖励名单", en: "Surveyor reward list" },
+    vrwIntro: { zh: "名单里的人用自己的个人码带来的新会员，可以在钱包里领取一次奖励。运营提名，财务核准后生效。核准的人不能是提名的人，也不能是被加的人。", en: "New members who sign up with a listed surveyor's personal code can claim one reward in their wallet. Operations nominates and finance approves. The approver cannot be the nominator or the person being added." },
+    vrwKeysUnset: { zh: "还没有设定：{list}。任一项未设定，会员看不到领取卡。", en: "Not set yet: {list}. Members see no card while any of these is not set." },
+    vrwKeyIn: { zh: "{key}（配置页「{group}」组）", en: "{key} (configuration page, \"{group}\" group)" },
+    vrwKeysOk: { zh: "金额、总预算、活动期、卡面文案都已设定。", en: "Amount, total budget, window and card copy are all set." },
+    vrwKeyAmount: { zh: "金额", en: "amount" },
+    vrwKeyBudget: { zh: "总预算", en: "total budget" },
+    vrwKeyWindow: { zh: "活动期", en: "window" },
+    vrwKeyText: { zh: "卡面文案", en: "card copy" },
+    vrwBudget: { zh: "总预算已领 {used} / {total} 点", en: "Claimed {used} of {total} points" },
+    vrwBudgetUnset: { zh: "总预算未设定（已领 {used} 点）", en: "Total budget not set ({used} points claimed)" },
+    vrwAddTitle: { zh: "提名访问员", en: "Nominate a surveyor" },
+    vrwCode: { zh: "个人码（SFK- 开头，与问卷上印的一致）", en: "Personal code (SFK-, the same as printed on the survey)" },
+    vrwLookup: { zh: "查一下", en: "Look up" },
+    vrwFound: { zh: "{code}：{email}，{date} 注册。请核对是不是这个人。", en: "{code}: {email}, signed up {date}. Please check that this is the right person." },
+    vrwFrom: { zh: "生效日（平台时区，含当天）", en: "Effective date (platform time zone, inclusive)" },
+    vrwFromNote: { zh: "这一天起用这个码注册的会员才算。早于今天的，核准时请财务特别留意。", en: "Only members who sign up from this date count. Finance should take extra care with dates before today." },
+    vrwReason: { zh: "理由", en: "Reason" },
+    vrwAdd: { zh: "提名", en: "Nominate" },
+    vrwAddConfirm: { zh: "提名 {code}（{email}），{date} 起生效。确定吗？", en: "Nominate {code} ({email}), effective {date}. Continue?" },
+    vrwAdded: { zh: "已提名，等财务核准。", en: "Nominated. Waiting for finance approval." },
+    vrwAddedSelf: { zh: "已提名（提名的是自己，已通知独立复核），等财务核准。", en: "Nominated (you nominated yourself, independent review has been notified). Waiting for finance approval." },
+    vrwListTitle: { zh: "名单", en: "List" },
+    vrwNone: { zh: "名单是空的。", en: "The list is empty." },
+    vrwColWho: { zh: "访问员", en: "Surveyor" },
+    vrwColState: { zh: "状态", en: "Status" },
+    vrwColFrom: { zh: "生效日", en: "Effective" },
+    vrwColBy: { zh: "经手", en: "Handled by" },
+    vrwColReg: { zh: "注册（今日／累计）", en: "Sign-ups (today / total)" },
+    vrwColGate: { zh: "过领奖门（今日／累计）", en: "Verified (today / total)" },
+    vrwColClaim: { zh: "已领（今日／累计）", en: "Claimed (today / total)" },
+    vrwColAct: { zh: "操作", en: "Actions" },
+    vrwWho: { zh: "{code}（{email}）", en: "{code} ({email})" },
+    vrwDeleted: { zh: "账号已删除", en: "Account deleted" },
+    vrwStPending: { zh: "待核准（已等 {n} 天）", en: "Pending ({n} days)" },
+    vrwStActive: { zh: "生效中", en: "Active" },
+    vrwStRejected: { zh: "已驳回", en: "Rejected" },
+    vrwStRemoved: { zh: "已移出", en: "Removed" },
+    vrwStWithdrawn: { zh: "已撤回", en: "Withdrawn" },
+    vrwFrozen: { zh: "已冻结", en: "Frozen" },
+    vrwUnfreezePending: { zh: "已提出解冻，待核准", en: "Unfreeze requested, pending approval" },
+    vrwSelf: { zh: "提名的是自己", en: "Self-nominated" },
+    vrwBackdated: { zh: "生效日早于提名日", en: "Backdated" },
+    vrwByAdded: { zh: "提名 {who}", en: "Nominated by {who}" },
+    vrwByDecided: { zh: "核准或驳回 {who}", en: "Decided by {who}" },
+    vrwByRemoved: { zh: "移出或撤回 {who}", en: "Removed or withdrawn by {who}" },
+    vrwByFrozen: { zh: "冻结 {who}", en: "Frozen by {who}" },
+    vrwByPropose: { zh: "提出解冻 {who}", en: "Unfreeze requested by {who}" },
+    vrwByUnfrozen: { zh: "解冻 {who}", en: "Unfrozen by {who}" },
+    vrwActApprove: { zh: "核准", en: "Approve" },
+    vrwActReject: { zh: "驳回", en: "Reject" },
+    vrwActWithdraw: { zh: "撤回", en: "Withdraw" },
+    vrwActRemove: { zh: "移出", en: "Remove" },
+    vrwActFreeze: { zh: "冻结", en: "Freeze" },
+    vrwActUnfreezePropose: { zh: "提出解冻", en: "Request unfreeze" },
+    vrwActUnfreezeApprove: { zh: "核准解冻", en: "Approve unfreeze" },
+    vrwActUnfreezeReject: { zh: "驳回解冻", en: "Reject unfreeze" },
+    vrwConfirm: { zh: "{act}：{who}。确定吗？", en: "{act}: {who}. Continue?" },
+    vrwConfirmRemove: { zh: "移出 {who}：之后用这个码注册的会员不再有卡，已经注册的不受影响。确定吗？", en: "Remove {who}: members who sign up with this code from now on get no card, earlier sign-ups are not affected. Continue?" },
+    vrwConfirmFreeze: { zh: "冻结 {who}：他带来的会员里还没领的，立刻都不能领。确定吗？", en: "Freeze {who}: members they brought in who have not claimed yet cannot claim from now on. Continue?" },
+    vrwConfirmApprove: { zh: "核准 {who}，{date} 起生效。{flags}确定吗？", en: "Approve {who}, effective {date}. {flags}Continue?" },
+    vrwReasonPh: { zh: "理由（必填）", en: "Reason (required)" },
+    vrwDone: { zh: "完成。", en: "Done." },
+    vrwErrPermission: { zh: "你的岗位不能做这一步。", en: "Your position cannot do this." },
+    vrwErrCode: { zh: "查不到可加的账号，请核对码。", en: "No eligible account was found. Please check the code." },
+    vrwErrFormat: { zh: "码应为 SFK- 加 6 位。", en: "The code should be SFK- followed by 6 characters." },
+    vrwErrReason: { zh: "请填理由。", en: "Please enter a reason." },
+    vrwErrFrom: { zh: "请选生效日。", en: "Please choose an effective date." },
+    vrwErrLookupFirst: { zh: "请先查一下，核对是不是这个人。", en: "Please look up the code first and check the person." },
+    vrwErrNotFound: { zh: "这一行不在了，请刷新。", en: "This row no longer exists. Please refresh." },
+    vrwErrChanged: { zh: "状态已经变了（可能别人刚处理过），请刷新。", en: "The status has changed (someone may have just handled it). Please refresh." },
+    vrwErrSame: { zh: "核准的人不能是提名、冻结或提出解冻的人。", en: "The approver cannot be the person who nominated, froze or requested the unfreeze." },
+    vrwErrSubject: { zh: "不能核准自己。", en: "You cannot approve yourself." },
+    vrwErrBusy: { zh: "正忙，请稍后再试。", en: "Busy. Please try again later." },
+    vrwErrUnknown: { zh: "结果不明，请刷新看名单。", en: "The result is unknown. Please refresh and check the list." },
+    vrwErrOther: { zh: "没有完成（{code}）。", en: "Not completed ({code})." },
+    cfgVrwAmountLabel: { zh: "访问员奖励 · 每人数额", en: "Surveyor reward · amount per member" },
+    cfgVrwAmountNotice: { zh: "经访问员个人码注册的会员，每人在钱包里领取一次的商城奖励点数。留空＝未设定＝不出卡。收入档：运营提出，财务核准后生效。", en: "Shop reward points a member who signed up with a surveyor's personal code can claim once in the wallet. Blank means not set and no card is shown. Revenue tier: proposed by operations, effective after finance approval." },
+    cfgVrwAmountField: { zh: "每人几点", en: "Points per member" },
+    cfgVrwBudgetLabel: { zh: "访问员奖励 · 总预算", en: "Surveyor reward · total budget" },
+    cfgVrwBudgetNotice: { zh: "全部会员累计最多领取的点数。用完后卡还在，显示不可领取。留空＝未设定＝不出卡。收入档：运营提出，财务核准后生效。", en: "Maximum points claimed by all members in total. When used up the card stays and shows as not claimable. Blank means not set and no card is shown. Revenue tier: proposed by operations, effective after finance approval." },
+    cfgVrwBudgetField: { zh: "总共几点", en: "Total points" },
+    cfgVrwWindowLabel: { zh: "访问员奖励 · 活动期", en: "Surveyor reward · window" },
+    cfgVrwWindowNotice: { zh: "按注册日期判（平台时区）：开始日到结束日（两端都含当天）注册的会员才有卡，可以填过去的日期。最晚领取日（含当天）可留空（不限）。开始与结束须同时填写，留空＝未设定＝不出卡。收入档：运营提出，财务核准后生效。", en: "Judged by sign-up date in the platform time zone: members who signed up from the start date to the end date (both inclusive) get a card, and past dates are allowed. The latest claim date (inclusive) may be left blank (no limit). Start and end must be set together, blank means not set and no card is shown. Revenue tier: proposed by operations, effective after finance approval." },
+    cfgVrwStartsAt: { zh: "开始日（按注册日期，含当天）", en: "Start date (sign-up date, inclusive)" },
+    cfgVrwEndsAt: { zh: "结束日（按注册日期，含当天）", en: "End date (sign-up date, inclusive)" },
+    cfgVrwDeadline: { zh: "最晚领取日（含当天，可留空）", en: "Latest claim date (inclusive, optional)" },
+    cfgVrwTextLabel: { zh: "访问员奖励 · 卡面文案", en: "Surveyor reward · card copy" },
+    cfgVrwTextPartial: { zh: "22 栏要么全部填齐，要么全部清空（清空＝未设定，不出卡）。", en: "Fill in all 22 fields or clear them all (cleared means not set and no card is shown)." },
+    cfgVrwTextNotice: { zh: "钱包里访问员奖励卡的全部文字，中英文各 11 栏都要填齐，未设定时不出卡。「数量」须含 {points}，「X 天后可领」须含 {days}。合规档：运营窗口起草、设计窗口复查、负责人核准。", en: "All text on the wallet surveyor reward card. Fill in all 11 fields in both Chinese and English, no card is shown until then. \"Amount\" must contain {points} and \"claimable in X days\" must contain {days}. Compliance tier: drafted by the ops window, reviewed by the design window, approved by the principal." },
+    sqcTab: { zh: "问卷码", en: "Survey codes" },
+    sqcTitle: { zh: "问卷码", en: "Survey codes" },
+    sqcIntro: { zh: "一个地推点一个码。顾客注册时填这个码，通过邮箱验证后发商城奖励点数。每人发多少、总预算、每码最多发几人在「配置」里设，由财务核准；这里只建码，建码本身不花钱。", en: "One code per outreach point. A customer enters the code at sign-up and receives Shop reward points after verifying their email. Points per person, total budget and people per code are set under Config and approved by Finance; creating codes here costs nothing." },
+    sqcBudget: { zh: "总预算已用 {used} / {budget} 点", en: "Budget used {used} / {budget} points" },
+    sqcBudgetUnset: { zh: "总预算已用 {used} 点；总预算未设定 ⇒ 现在不会发奖", en: "Budget used {used} points; total budget not set ⇒ no reward is issued now" },
+    sqcAmount: { zh: "每人 {n} 点", en: "{n} points per person" },
+    sqcAmountUnset: { zh: "每人数额未设定 ⇒ 现在不会发奖", en: "Points per person not set ⇒ no reward is issued now" },
+    sqcCap: { zh: "每码最多 {n} 人", en: "At most {n} people per code" },
+    sqcCapUnset: { zh: "每码人数上限未设定 ⇒ 现在不会发奖", en: "People per code not set ⇒ no reward is issued now" },
+    sqcNewTitle: { zh: "批量建码", en: "Create codes" },
+    sqcRowsLabel: { zh: "每行一个地推点，一次最多 200 行；要带前缀就写成「JE | 裕廊东站 A 口」（前缀只许大写字母和数字，最多 8 位）", en: "One outreach point per line, up to 200 lines at a time; to add a prefix write \"JE | Jurong East Exit A\" (capital letters and digits only, up to 8)" },
+    sqcSessionDate: { zh: "场次日期（选了自动填有效期）", en: "Session date (fills in the expiry)" },
+    sqcExpiry: { zh: "有效期（{tz} 时间；建后只能改短）", en: "Valid until ({tz} time; can only be shortened later)" },
+    sqcCreate: { zh: "建码", en: "Create" },
+    sqcCreateConfirm: { zh: "将建 {n} 个码，有效期到 {exp}（{tz}）。建后不能删、不能改点位名、有效期只能改短。继续？", en: "{n} codes will be created, valid until {exp} ({tz}). They cannot be deleted or renamed, and the expiry can only be shortened. Continue?" },
+    sqcCreated: { zh: "已建 {n} 个码", en: "{n} codes created" },
+    sqcListTitle: { zh: "已有的码", en: "Existing codes" },
+    sqcNone: { zh: "还没有码", en: "No codes yet" },
+    sqcColCode: { zh: "码", en: "Code" },
+    sqcColLabel: { zh: "地推点", en: "Outreach point" },
+    sqcColState: { zh: "状态", en: "Status" },
+    sqcColExpiry: { zh: "有效期", en: "Valid until" },
+    sqcColGranted: { zh: "已发人数", en: "Rewarded" },
+    sqcColRemaining: { zh: "还能发", en: "Remaining" },
+    sqcStActive: { zh: "可用", en: "Active" },
+    sqcStExpired: { zh: "已过期", en: "Expired" },
+    sqcStDisabled: { zh: "已停用", en: "Disabled" },
+    sqcUnset: { zh: "未设定", en: "Not set" },
+    sqcReasonPh: { zh: "原因（必填）", en: "Reason (required)" },
+    sqcDisable: { zh: "停用", en: "Disable" },
+    sqcDisableConfirm: { zh: "停用 {code}（{label}）？立即生效，不能恢复。", en: "Disable {code} ({label})? It takes effect immediately and cannot be undone." },
+    sqcShorten: { zh: "改短有效期", en: "Shorten" },
+    sqcDone: { zh: "已生效", en: "Done" },
+    sqcErrLine: { zh: "第 {n} 行不对：{why}", en: "Line {n}: {why}" },
+    sqcWhyPrefix: { zh: "前缀只许大写字母和数字，最多 8 位", en: "prefix must be capital letters and digits, up to 8" },
+    sqcWhyLabel: { zh: "地推点名要 1～80 个字", en: "the name must be 1–80 characters" },
+    sqcWhyDup: { zh: "地推点名重复", en: "duplicate name" },
+    sqcErrNoRows: { zh: "请至少填一行地推点", en: "Enter at least one outreach point" },
+    sqcErrTooMany: { zh: "一次最多 200 行", en: "At most 200 lines at a time" },
+    sqcErrExpiryRequired: { zh: "请填有效期", en: "Enter the expiry" },
+    sqcErrExpiryPast: { zh: "有效期要晚于现在", en: "The expiry must be later than now" },
+    sqcErrExpiryExtend: { zh: "有效期只能改短", en: "The expiry can only be shortened" },
+    sqcErrReason: { zh: "请填原因", en: "Enter a reason" },
+    sqcErrAlreadyDisabled: { zh: "这个码已经停用", en: "This code is already disabled" },
+    sqcErrNotFound: { zh: "找不到这个码", en: "Code not found" },
+    sqcErrPermission: { zh: "你没有这个权限", en: "You do not have this permission" },
+    sqcErrExhausted: { zh: "生成不出不重复的码，请换个前缀再试", en: "Could not generate a unique code; try another prefix" },
+    sqcErrCode: { zh: "没有成功（{code}）", en: "Not completed ({code})" },
+    sqcErrUnknownResult: { zh: "服务器返回的内容不认识，没有确认是否成功，请刷新查看", en: "Unrecognised response; success is not confirmed. Refresh to check" },
+    sqcDupWarn: { zh: "\n\n⚠️ 下面这些地推点已经有可用的码，再建会有两个码：\n{list}", en: "\n\n⚠️ These outreach points already have an active code; creating again gives them two:\n{list}" },
+    sqcDupLine: { zh: "{label}：{code}（有效期到 {exp}）", en: "{label}: {code} (valid until {exp})" },
+    sqcRefreshFirst: { zh: "先刷新看列表再决定要不要重交。", en: "Refresh and check the list before submitting again." },
   };
   // <<<END_OS_L10N_GENERATED>>>
 
@@ -6512,6 +6676,10 @@ const TAB_ENTRY = {
   tokenrecovery: 'sfk-admin-token-recovery',
   // TD-1540 B：审核演示账号（可见与否由服务端入口清单决定）
   mallreview: 'sfk-admin-mall-review-account',
+  // TD-1770：问卷码（可见与否由服务端入口清单决定；权限点 survey_codes.manage）
+  surveycodes: 'sfk-admin-survey-codes',
+  // TD-1835：访问员奖励名单（可见与否由服务端入口清单决定；运营岗与财务岗）
+  visitorreward: 'sfk-admin-visitor-reward',
   // TD-527：暂停机构预授权（可见与否由服务端入口清单决定）
   pausedpreauth: 'sfk-admin-paused-preauth',
   // TD-531 S1c：推广要约审核（可见与否由服务端入口清单决定；运营岗持 promo.offer.review）
@@ -6842,6 +7010,8 @@ const TABS = [
   { id: 'tokenrecovery', label: osT('obRecTab'), minRole: 'support' },
   // TD-1540 B：审核演示账号标记／撤销（权限点 mall.review_account.view／manage，默认不授予任何岗位；可见与否由服务端入口清单决定，角色只是粗筛）
   { id: 'mallreview', label: osT('mrvTab'), minRole: 'operator' },
+  { id: 'surveycodes', label: osT('sqcTab'), minRole: 'operator' },
+  { id: 'visitorreward', label: osT('vrwTab'), minRole: 'operator' },
   // TD-527：暂停机构预授权的逐笔处理。可见与否由服务端入口清单决定（负责人岗提出；负责人岗、财务岗核准）；判权在 fn_paused_preauth_* 与 fn_approval_decide
   { id: 'pausedpreauth', label: osT('ppaTab'), minRole: 'support' },   // 角色只是粗筛，定成最低一档：能不能看见由岗位（入口清单）定
   // TD-531 S1c：推广要约审核。可见与否由服务端入口清单决定（运营岗 promo.offer.review）；判权在 fn_promo_offer_review（按机构交易主体三参判）
@@ -7021,6 +7191,8 @@ function renderTab(tab) {
   else if (tab === 'aicreditprices') renderAiCreditPricesTab(el);
   else if (tab === 'tokenrecovery') renderTokenRecoveryTab(el);
   else if (tab === 'mallreview') renderMallReviewTab(el);   // TD-1540 B
+  else if (tab === 'surveycodes') renderSurveyCodesTab(el);   // TD-1770
+  else if (tab === 'visitorreward') renderVisitorRewardTab(el);   // TD-1835
   else if (tab === 'pausedpreauth') renderPausedPreauthTab(el);
   else if (tab === 'promoreview') renderPromoReviewTab(el);
   else if (tab === 'positionreview') renderPositionReviewTab(el);
@@ -12694,6 +12866,18 @@ const CFG_AFFECTS = {
 // ⚠️ `path` 支持点号下钻；`notice` 是**⛔ 不可关闭的固定提示**（`D1` §二③）。
 const MODELS = ['claude-haiku-4-5', 'claude-sonnet-4-6', 'claude-opus-5'];
 const PERIODS = ['1', '3', '6', '12'];
+// TD-1801：旧缓存上限不得短于缓存时长。另一把未设／读不懂 ⇒ 放（函数那层按未设定处理）；改回未设定 ⇒ 放；相等 ⇒ 放。
+function cfgWalSecPairErr(v, otherCfg, isTtl) {
+  const n = (x) => (x && typeof x.seconds === 'number' && Number.isInteger(x.seconds) && x.seconds > 0 ? x.seconds : null);
+  const mine = n(v), other = n(otherCfg && otherCfg.value);
+  if (mine === null || other === null) return null;
+  const ttl = isTtl ? mine : other, stale = isTtl ? other : mine;
+  return stale < ttl ? { msg: osT('cfgErrWalSecPair').replace('{stale}', () => String(stale)).replace('{ttl}', () => String(ttl)) } : null;
+}
+// TD-1835：22 栏全空 ⇒ {text: null}（库形状只认整卡未设定，逐栏 null 会被拒，卡就清不回去）；空一半 ⇒ 早提示
+const cfgVrwTextCells = (v) => ['zh', 'en'].flatMap((lg) => ['section_title', 'title', 'cta', 'claimed_cta', 'amount', 'subtitle_available', 'subtitle_wait', 'subtitle_wait_one', 'subtitle_claimed', 'subtitle_unavailable', 'subtitle_failed'].map((c) => v?.text?.[lg]?.[c] ?? null));
+function cfgVrwTextFinalize(v) { return cfgVrwTextCells(v).every((x) => x === null) ? { ...v, text: null } : v; }
+function cfgVrwTextErr(v) { const c = cfgVrwTextCells(v); return c.some((x) => x === null) && c.some((x) => x !== null) ? { msg: osT('cfgVrwTextPartial') } : null; }
 function cfgCodesOverlap(v, other) {   // 〔TD-1042〕跨键交集：只比对另一键【当前已生效】的值；提交中尚未核准的值由服务端硬拦
   const mine = v && Array.isArray(v.codes) ? v.codes : [];
   const theirs = other && other.value && Array.isArray(other.value.codes) ? other.value.codes : [];
@@ -13375,13 +13559,15 @@ const CFG_SPEC = {
     ],
   },
   // TD-1078 C：运行时读取方为零（fn_directory_nearby 已被 TD-208 drop）⇒ 卡上明示「修改暂不生效」，键值与保存逻辑不动；读取方一旦出现，闸门 check_td1078_nearby_card_notice 提醒去掉提示
+  // TD-1668（TD-1769 同笔）：锁成只读＋「未启用」；接上读取方时移除（check_td1641_not_live_cards 钉住）
   'sfk_os.directory_nearby_search': {
     group: 'S', label: osT('cfgNearbyLabel'),
+    notLive: true,
     notice: osT('cfgNearbyNotice'),
     fields: [
-      { path: 'initialRadiusKm', label: osT('cfgNearbyInitial'), type: 'T4', unit: osT('cfgUnitKm'), fieldNotice: osT('cfgNearbyNotLive') },
-      { path: 'maxRadiusKm', label: osT('cfgNearbyMax'), type: 'T4', unit: osT('cfgUnitKm'), fieldNotice: osT('cfgNearbyNotLive') },
-      { path: 'minResults', label: osT('cfgNearbyMin'), type: 'T4', unit: osT('cfgUnitShops'), fieldNotice: osT('cfgNearbyNotLive') },
+      { readonly: true, path: 'initialRadiusKm', label: osT('cfgNearbyInitial'), type: 'T4', unit: osT('cfgUnitKm'), fieldNotice: osT('cfgNearbyNotLive') },
+      { readonly: true, path: 'maxRadiusKm', label: osT('cfgNearbyMax'), type: 'T4', unit: osT('cfgUnitKm'), fieldNotice: osT('cfgNearbyNotLive') },
+      { readonly: true, path: 'minResults', label: osT('cfgNearbyMin'), type: 'T4', unit: osT('cfgUnitShops'), fieldNotice: osT('cfgNearbyNotLive') },
     ],
   },
   // 🔴 TD-337 §十二 3：同一负责人门店数超过阈值 ⇒ 告警给运营（⛔ 拦、⛔ 上限）。未设定 ⇒ ⛔ 告警
@@ -14047,7 +14233,8 @@ const CFG_SPEC = {
   // 🔴 TD-875（2026-10-29）：本键零运行时读取方，链接归因未实现 ⇒ 卡片说明明示「当前未接入，设值不产生效果」；实现与否另报创始人（涉佣金归属）。
   'partner.link_window_days': {
     group: 'C', label: osT('cfgPartnerWindowLabel'), notice: osT('cfgPartnerWindowNotice'),
-    fields: [{ path: 'days', label: osT('cfgPartnerWindowField'), type: 'T4',
+    notLive: true,   // TD-1660（TD-1769 同笔）：零运行时读取方 ⇒ 只读＋「未启用」徽标；接上读取方时移除
+    fields: [{ readonly: true, fieldNotice: osT('cfgNotWiredField'), path: 'days', label: osT('cfgPartnerWindowField'), type: 'T4',
       unit: osT('cfgUnitDays'), affects: 'liability' }],
   },
   'partner.tier_rules': {
@@ -14194,6 +14381,34 @@ const CFG_SPEC = {
   'token_mall.scoped_entity': {
     group: 'T', label: osT('cfgMscEntLabel'), notice: osT('cfgMscEntNotice'),
     fields: [{ path: 'code', label: osT('cfgMscEntField'), type: 'LINE', affects: 'revenue' }],
+  },
+  // TD-1769：钱包下发内容四个前置键＋限速。读取方 sfk-wallet-sections readConfig（enabled===true／正整数 seconds／terms 非空）与 fn_wallet_sections_rate_hit；路径逐字相同（td1769_wallet_cards_ui 钉住）。留空＝null＝未设定，⛔ 用 0 或空数组兼任、⛔ 默认值。
+  'wallet_sections.enabled': {
+    group: 'T', label: osT('cfgWalSecEnLabel'), notice: osT('cfgWalSecEnNotice'),
+    fields: [{ path: 'enabled', label: osT('cfgWalSecEnField'), type: 'BOOL3', stateLabels: { unset: osT('cfgWalSecEnUnset'), true: osT('cfgWalSecEnOn'), false: osT('cfgWalSecEnOff') }, affects: 'ops' }],
+  },
+  'wallet_sections.ttl_seconds': {
+    group: 'T', label: osT('cfgWalSecTtlLabel'), notice: osT('cfgWalSecTtlNotice'),
+    fields: [{ path: 'seconds', label: osT('cfgWalSecTtlField'), type: 'T4P', unit: osT('cfgUnitSeconds'), affects: 'ops' }],
+    crossCheck: (v, all) => cfgWalSecPairErr(v, all && all['wallet_sections.stale_max_seconds'], true),   // TD-1801（库触发器、函数各另有一道）
+  },
+  'wallet_sections.stale_max_seconds': {
+    group: 'T', label: osT('cfgWalSecStaleLabel'), notice: osT('cfgWalSecStaleNotice'),
+    fields: [{ path: 'seconds', label: osT('cfgWalSecStaleField'), type: 'T4P', unit: osT('cfgUnitSeconds'), affects: 'ops' }],
+    crossCheck: (v, all) => cfgWalSecPairErr(v, all && all['wallet_sections.ttl_seconds'], false),
+  },
+  // 改合规档归 TD-1775（第三版）；此前是 operational，卡上写明「须先过合规」。
+  'wallet_sections.forbidden_terms': {
+    group: 'T', label: osT('cfgWalSecTermsLabel'), notice: osT('cfgWalSecTermsNotice'),
+    fields: [{ path: 'terms', label: osT('cfgWalSecTermsField'), type: 'WORDS', affects: 'ops' }],
+  },
+  'wallet_sections.rate_limit': {
+    group: 'T', label: osT('cfgWalSecRateLabel'), notice: osT('cfgWalSecRateNotice'),
+    fields: [
+      { path: 'max_requests', label: osT('cfgWalSecRateMax'), type: 'T4P', unit: osT('cfgUnitTimes'), affects: 'ops' },
+      { path: 'window_seconds', label: osT('cfgWalSecRateWin'), type: 'T4P', unit: osT('cfgUnitSeconds'), affects: 'ops' },
+    ],
+    crossCheck: (v) => (v && ((v.max_requests === null) !== (v.window_seconds === null)) ? { msg: osT('cfgErrWalSecRatePair') } : null),
   },
   'wallet_sections.mall_scoped_labels': {
     group: 'T', label: osT('cfgMscLblLabel'), notice: osT('cfgMscLblNotice'),
@@ -14403,6 +14618,33 @@ const CFG_SPEC = {
        ['subtitle_available', 'cfgMmgFAvailable', 280], ['subtitle_wait', 'cfgMmgFWait', 280], ['subtitle_wait_one', 'cfgMmgFWaitOne', 280], ['subtitle_claimed', 'cfgMmgFClaimed', 280],
        ['subtitle_unavailable', 'cfgMmgFUnavailable', 280], ['subtitle_failed', 'cfgMmgFFailed', 280]].map(([fk, fl, mx]) =>
         ({ path: `text.${lg}.${fk}`, label: `${osT(ll)} · ${osT(fl)}`, type: 'STRL', maxLen: mx, affects: 'compliance' }))),
+  },
+  // 🔴 TD-1835 访问员奖励四张卡（三张收入档：运营提出、财务核准；文案卡合规档）。读取方＝库函数 fn_visitor_reward_*（迁移 20261130210000），
+  //   字段路径与形状触发器 fn_validate_visitor_reward_shape 逐字相同；⛔ 写默认／推荐值，⛔ 写死区间。名单⛔ 在这里（访问员名单页）。
+  'visitor_reward.amount': {
+    group: 'T', label: osT('cfgVrwAmountLabel'), notice: osT('cfgVrwAmountNotice'),
+    fields: [{ path: 'points', label: osT('cfgVrwAmountField'), type: 'T4P', unit: osT('cfgUnitPoints'), affects: 'liability' }],
+  },
+  'visitor_reward.total_budget': {
+    group: 'T', label: osT('cfgVrwBudgetLabel'), notice: osT('cfgVrwBudgetNotice'),
+    fields: [{ path: 'points', label: osT('cfgVrwBudgetField'), type: 'T4P', unit: osT('cfgUnitPoints'), affects: 'liability' }],
+  },
+  'visitor_reward.window': {
+    group: 'T', label: osT('cfgVrwWindowLabel'), notice: osT('cfgVrwWindowNotice'),
+    fields: [
+      { path: 'starts_at', label: osT('cfgVrwStartsAt'), type: 'DATE8', affects: 'liability' },
+      { path: 'ends_at', label: osT('cfgVrwEndsAt'), type: 'DATE8', affects: 'liability' },
+      { path: 'claim_deadline', label: osT('cfgVrwDeadline'), type: 'DATE8', affects: 'liability' },
+    ],
+  },
+  // 合规档 ⇒ D 组：独任负责人的入口（TD-301）与两步清单覆盖检查都只认 D 组
+  'visitor_reward.card_text': {
+    group: 'D', label: osT('cfgVrwTextLabel'), notice: osT('cfgVrwTextNotice'), finalize: cfgVrwTextFinalize, crossCheck: cfgVrwTextErr,
+    fields: [['zh', 'cfgMmgLangZh'], ['en', 'cfgMmgLangEn']].flatMap(([lg, ll]) =>
+      [['section_title', 'cfgMmgFSectionTitle', 60], ['title', 'cfgMmgFTitle', 60], ['cta', 'cfgMmgFCta', 60], ['claimed_cta', 'cfgMmgFClaimedCta', 60], ['amount', 'cfgMmgFAmount', 280],
+       ['subtitle_available', 'cfgMmgFAvailable', 280], ['subtitle_wait', 'cfgMmgFWait', 280], ['subtitle_wait_one', 'cfgMmgFWaitOne', 280], ['subtitle_claimed', 'cfgMmgFClaimed', 280],
+       ['subtitle_unavailable', 'cfgMmgFUnavailable', 280], ['subtitle_failed', 'cfgMmgFFailed', 280]].map(([vk, vl, vm]) =>
+        ({ path: `text.${lg}.${vk}`, label: `${osT(ll)} · ${osT(vl)}`, type: 'STRL', maxLen: vm, affects: 'compliance' }))),
   },
   // 🔴 TD-1540 A（卡 A，契约 SFK_TD1527b_后台接口契约与具名卡要求_线3给线4 v0.3.1）：审核演示账号三个具名框。读取方＝库内 fn_mall_review_*（线3，迁移 20261124170000／190100）。
   //   未设定态单独显示，⛔ 用 0 兼任（points／max_days 用 T4P：0 被拒；remark_max 用 T4：0 是有意义的设定＝不许再标）；⛔ 写默认／推荐值。
@@ -16937,6 +17179,18 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
   });
 }
 
+// ── 〔TD-1732〕Hub 首页版面卡：勾选「机构板块／商城板块」⇒ 显示该块的标题／条数等输入框；取消勾选 ⇒ 收起 ──
+// 由来：未设定的块渲染为 `cfg-hub-slot off`（CSS 把 .cfg-hub-body 藏起来），原来没有任何地方在勾选时去掉 off，
+//   生产 11-29 运营勾选后输入框不出现（窗中靠控制台手工去 off 绕过）。读回只看勾选（cfgHubSectionsRead），与本处无关。
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  document.addEventListener('change', (ev) => {
+    const c = ev.target;
+    if (!c || c.type !== 'checkbox' || !c.classList || !c.classList.contains('h-on') || !c.closest) return;
+    const sl = c.closest('.cfg-hub-slot');
+    if (sl) sl.classList.toggle('off', !c.checked);
+  });
+}
+
 // ── `T9` 排序：上移／下移（**事件委托**，⛔ 每行绑一个）──
 // ⚠️ ⛔ 用「渲染时逐行 addEventListener」：📌 每次重排都要重绑，⭐ 而漏绑一次是**静默**的
 //   —— 🔴 按钮还在，点了⛔ 没反应，而⛔ 无任何报错。
@@ -17749,6 +18003,7 @@ async function renderRevenueConfigSection(host, configs, myPerms, saveOutcome) {
       });
       if (bad) { statusEl.classList.add('error'); statusEl.textContent = osT('cfgFixErrors'); return; }
       // TD-531 S1c：区间「最低 > 最高」前端软拦（库函数另把它当未设定硬拦）；打开前清单未勾全 ⇒ ⛔ 提交「开」
+      if (CFG_SPEC[key]?.finalize) newValue = CFG_SPEC[key].finalize(newValue);   // TD-1835：整卡清空 ⇒ 写回库形状认的「未设定」
       const cardSpec = CFG_SPEC[key];
       const crossErr = cardSpec && cardSpec.crossCheck ? cardSpec.crossCheck(newValue, byKey) : null;
       if (crossErr) { statusEl.classList.add('error'); statusEl.textContent = typeof crossErr === 'object' ? crossErr.msg : pick(CFG_ERR[crossErr]); return; }
@@ -20520,6 +20775,281 @@ async function renderMallReviewTab(el) {
   }));
 }
 // ==================== TD-1540 B 结束
+
+// ==================== TD-1770：问卷码（批量建码／停用／有效期改短／看板）——纯函数（admin/tests/td1770_survey_codes_ui.test.mjs 现场抽取）
+// 判据都在库里（迁移 20261129200000）；界面只做早提示与「码 ⇒ 文案」，⛔ 另算剩余人数、⛔ 把未设定显示成 0。⛔ 领取人名单、⛔ 导出。
+const SQC_MAX_ROWS = 200;   // 🔵 工程冻结项 F249，与库 fn_survey_codes_create_batch 同值；真正的判据在库里
+const SQC_LOCAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const SQC_ERROR_LABEL = { PERMISSION_DENIED: 'sqcErrPermission', OUT_OF_ENTITY_SCOPE: 'sqcErrPermission', SURVEY_ROWS_EMPTY: 'sqcErrNoRows', SURVEY_ROWS_TOO_MANY: 'sqcErrTooMany', SURVEY_LABEL: 'sqcWhyLabel', SURVEY_LABEL_DUP: 'sqcWhyDup', SURVEY_PREFIX: 'sqcWhyPrefix',
+  SURVEY_EXPIRY_REQUIRED: 'sqcErrExpiryRequired', SURVEY_EXPIRY_PAST: 'sqcErrExpiryPast', SURVEY_EXPIRY_EXTEND: 'sqcErrExpiryExtend', SURVEY_REASON_REQUIRED: 'sqcErrReason', SURVEY_ALREADY_DISABLED: 'sqcErrAlreadyDisabled', SURVEY_CODE_NOT_FOUND: 'sqcErrNotFound', SURVEY_CODE_EXHAUSTED: 'sqcErrExhausted' };
+// 每行「点位名」或「前缀 | 点位名」；空行跳过。返回 {rows} 或 {err}（写明第几行、哪里不对），⛔ 悄悄丢行
+function sqcParseRows(text) {
+  const rows = [], seen = new Set();
+  const lines = String(text ?? '').split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (line === '') continue;
+    const bar = line.search(/[|｜]/);
+    const prefix = bar < 0 ? '' : line.slice(0, bar).trim();
+    const label = (bar < 0 ? line : line.slice(bar + 1)).trim();
+    const bad = (k) => ({ err: osT('sqcErrLine').replace('{n}', () => String(i + 1)).replace('{why}', () => osT(k)) });
+    if (bar >= 0 && !/^[A-Z0-9]{1,8}$/.test(prefix)) return bad('sqcWhyPrefix');
+    if (label === '' || Array.from(label).length > 80) return bad('sqcWhyLabel');
+    if (seen.has(label)) return bad('sqcWhyDup');
+    seen.add(label); rows.push({ label, prefix: prefix || null });
+  }
+  if (rows.length === 0) return { err: osT('sqcErrNoRows') };
+  if (rows.length > SQC_MAX_ROWS) return { err: osT('sqcErrTooMany') };
+  return { rows };
+}
+// 场次日期 ⇒ 默认有效期＝次日 23:59（日历运算，⛔ 浏览器时区）；不是日期 ⇒ ''
+function sqcDefaultExpiry(date) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(date ?? ''));
+  if (!m) return '';
+  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1)).toISOString().slice(0, 10) + 'T23:59';
+}
+// 有效期早提示：格式、晚于「平台时区的现在」（服务端给的 now_local，⛔ 浏览器时钟）；cur 给了就还要早于 cur。返回文案键或 null
+function sqcExpiryProblem(v, nowLocal, cur) {
+  if (!SQC_LOCAL.test(String(v ?? ''))) return 'sqcErrExpiryRequired';
+  if (SQC_LOCAL.test(String(nowLocal ?? '')) && v <= nowLocal) return 'sqcErrExpiryPast';
+  if (cur !== undefined && v >= cur) return 'sqcErrExpiryExtend';
+  return null;
+}
+function sqcErrText(err) {
+  const code = String(err?.errorCode ?? '').trim();
+  if (Object.prototype.hasOwnProperty.call(SQC_ERROR_LABEL, code)) return osT(SQC_ERROR_LABEL[code]);
+  return /^[A-Z][A-Z0-9_]+$/.test(code) ? osT('sqcErrCode').replace('{code}', () => code) : osT('adminCommonFailed') + (err?.message ?? '');
+}
+// 建码没成或结果不明时补一句「先刷新看列表」：库已明确拒绝（具名业务码）⇒ 什么都没建，不加；超时／断网／500／不认识的码 ⇒ 可能已经建了，加
+function sqcCreateErrText(err) {
+  const code = String(err?.errorCode ?? '').trim();
+  return Object.prototype.hasOwnProperty.call(SQC_ERROR_LABEL, code) ? sqcErrText(err) : sqcErrText(err) + ' ' + osT('sqcRefreshFirst');
+}
+// 同名点位已有「可用且未过期」的码 ⇒ 逐个列出（⛔ 拦，由人决定）；建码没有请求号，超时重交会给同一点位出两个码
+function sqcDupText(rows, codes) {
+  const want = new Set(rows.map((x) => x.label));
+  const hit = (Array.isArray(codes) ? codes : []).filter((c) => want.has(c?.label) && c.status === 'active' && c.expired !== true);
+  if (hit.length === 0) return '';
+  return osT('sqcDupWarn').replace('{list}', () => hit.map((c) => osT('sqcDupLine').replace('{label}', () => c.label).replace('{code}', () => c.code).replace('{exp}', () => sqcShowLocal(c.expires_local))).join('\n'));
+}
+const sqcInt = (v) => (Number.isInteger(v) ? v : null);
+function sqcNum(v) { return v === null ? osT('sqcUnset') : String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+// 看板三行：未设定写明后果，⛔ 显示 0
+function sqcSummary(d) {
+  const used = sqcInt(d?.used), b = sqcInt(d?.budget), a = sqcInt(d?.amount), c = sqcInt(d?.cap);
+  const put = (k, o) => Object.entries(o).reduce((t, [n, v]) => t.replace(`{${n}}`, () => sqcNum(v)), osT(k));
+  return [
+    { text: b === null ? put('sqcBudgetUnset', { used }) : put('sqcBudget', { used, budget: b }), bad: b === null },
+    { text: a === null ? osT('sqcAmountUnset') : put('sqcAmount', { n: a }), bad: a === null },
+    { text: c === null ? osT('sqcCapUnset') : put('sqcCap', { n: c }), bad: c === null },
+  ];
+}
+function sqcState(it) { return it?.status === 'disabled' ? 'sqcStDisabled' : it?.expired === true ? 'sqcStExpired' : it?.status === 'active' ? 'sqcStActive' : null; }
+function sqcShowLocal(v) { return SQC_LOCAL.test(String(v ?? '')) ? v.replace('T', ' ') : '-'; }
+function sqcRowHtml(it) {
+  const st = sqcState(it), act = it?.status === 'active';
+  return `<tr data-sqc-code="${escapeHtml(it.code)}" data-sqc-label="${escapeHtml(it.label ?? '')}" data-sqc-exp="${escapeHtml(it.expires_local ?? '')}">
+    <td><code>${escapeHtml(it.code)}</code></td><td>${escapeHtml(it.label ?? '')}</td><td>${escapeHtml(st ? osT(st) : String(it?.status ?? '-'))}</td>
+    <td>${escapeHtml(sqcShowLocal(it.expires_local))}</td><td>${escapeHtml(sqcInt(it.granted) === null ? '-' : String(it.granted))}</td><td>${escapeHtml(sqcNum(sqcInt(it.remaining)))}</td>
+    <td>${act ? `<input type="text" class="sqc-reason" maxlength="200" placeholder="${escapeHtml(osT('sqcReasonPh'))}" />
+      <button class="ghost-btn" data-sqc-act="disable">${escapeHtml(osT('sqcDisable'))}</button>
+      ${it.expired === true ? '' : `<input type="datetime-local" class="sqc-exp" value="${escapeHtml(it.expires_local ?? '')}" /><button class="ghost-btn" data-sqc-act="shorten">${escapeHtml(osT('sqcShorten'))}</button>`}` : ''}
+      <span class="status sqc-row-status"></span></td></tr>`;
+}
+function sqcListHtml(d) {
+  const codes = Array.isArray(d?.codes) ? d.codes : [];
+  return codes.length ? `<div class="table-scroll" style="overflow-x:auto"><table class="data-table"><thead><tr>${['sqcColCode', 'sqcColLabel', 'sqcColState', 'sqcColExpiry', 'sqcColGranted', 'sqcColRemaining'].map((k) => `<th>${escapeHtml(osT(k))}</th>`).join('')}<th></th></tr></thead><tbody>${codes.map(sqcRowHtml).join('')}</tbody></table></div>`
+    : `<p class="muted">${escapeHtml(osT('sqcNone'))}</p>`;
+}
+// ==================== TD-1770 纯函数结束
+
+async function sqcCall(body) { return callFn('sfk-admin-survey-codes', body); }
+async function renderSurveyCodesTab(el) {
+  el.innerHTML = `<p class="loading">${escapeHtml(osT('adminCommonLoading'))}</p>`;
+  let d;
+  try { d = await sqcCall({ action: 'list' }); if (d?.success !== true || !Array.isArray(d.codes)) throw Object.assign(new Error(''), { errorCode: 'BAD_RESPONSE' }); }
+  catch (err) { el.innerHTML = `<section class="panel"><p class="status error">${escapeHtml(sqcErrText(err))}</p></section>`; return; }
+  const tz = String(d.timezone ?? '');
+  el.innerHTML = `<section class="panel"><h2>${escapeHtml(osT('sqcTitle'))}</h2><p class="muted">${escapeHtml(osT('sqcIntro'))}</p>
+    ${sqcSummary(d).map((x) => `<p class="${x.bad ? 'status error' : 'muted'}" data-sqc-sum>${escapeHtml(x.text)}</p>`).join('')}</section>
+    <section class="panel"><h3>${escapeHtml(osT('sqcNewTitle'))}</h3><form class="sqc-new">
+      <label style="display:block">${escapeHtml(osT('sqcRowsLabel'))}<textarea name="rows" rows="6" style="width:100%;box-sizing:border-box"></textarea></label>
+      <label style="display:block">${escapeHtml(osT('sqcSessionDate'))} <input type="date" name="day" /></label>
+      <label style="display:block">${escapeHtml(osT('sqcExpiry').replace('{tz}', () => tz))} <input type="datetime-local" name="exp" /></label>
+      <button type="submit">${escapeHtml(osT('sqcCreate'))}</button> <span class="status sqc-new-status"></span></form></section>
+    <section class="panel"><h3>${escapeHtml(osT('sqcListTitle'))}</h3>${sqcListHtml(d)}</section>`;
+  const reload = () => renderSurveyCodesTab(el);
+  const say = (node, text, bad) => { node.classList.toggle('error', bad === true); node.textContent = text; };
+  const busy = async (btn, fn) => { if (btn.disabled) return; btn.disabled = true; try { await fn(); } finally { btn.disabled = false; } };
+  const form = el.querySelector('.sqc-new'), fs = el.querySelector('.sqc-new-status');
+  form.elements.day.addEventListener('change', () => { const v = sqcDefaultExpiry(form.elements.day.value); if (v) form.elements.exp.value = v; });
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const p = sqcParseRows(form.elements.rows.value);
+    if (p.err) return say(fs, p.err, true);
+    const exp = form.elements.exp.value, bad = sqcExpiryProblem(exp, d.now_local);
+    if (bad) return say(fs, osT(bad), true);
+    await busy(form.querySelector('button[type=submit]'), async () => {
+      say(fs, osT('adminCommonSubmitting'));
+      // 🔴 现取一次最新列表再弹确认：上一次超时其实已建成时，页面上的旧列表里没有那些码
+      let fresh;
+      try { fresh = await sqcCall({ action: 'list' }); if (fresh?.success !== true || !Array.isArray(fresh.codes)) throw Object.assign(new Error(''), { errorCode: 'BAD_RESPONSE' }); }
+      catch (err) { return say(fs, sqcErrText(err), true); }
+      if (!window.confirm(osT('sqcCreateConfirm').replace('{n}', () => String(p.rows.length)).replace('{exp}', () => sqcShowLocal(exp)).replace('{tz}', () => tz) + sqcDupText(p.rows, fresh.codes))) return say(fs, '');
+      try {
+        const r = await sqcCall({ action: 'create_batch', rows: p.rows, expiresLocal: exp });
+        if (r?.success !== true || !Array.isArray(r.created) || r.created.length !== p.rows.length) return say(fs, osT('sqcErrUnknownResult') + ' ' + osT('sqcRefreshFirst'), true);
+        say(fs, osT('sqcCreated').replace('{n}', () => String(r.created.length))); setTimeout(reload, 800);
+      } catch (err) { say(fs, sqcCreateErrText(err), true); }
+    });
+  });
+  el.querySelectorAll('[data-sqc-act]').forEach((btn) => btn.addEventListener('click', async () => {
+    const tr = btn.closest('tr'), rs = tr.querySelector('.sqc-row-status'), reason = tr.querySelector('.sqc-reason').value.trim(), act = btn.dataset.sqcAct;
+    if (reason === '') return say(rs, osT('sqcErrReason'), true);
+    const body = { action: act, code: tr.dataset.sqcCode, reason };
+    if (act === 'shorten') {
+      body.expiresLocal = tr.querySelector('.sqc-exp').value;
+      const bad = sqcExpiryProblem(body.expiresLocal, d.now_local, tr.dataset.sqcExp);
+      if (bad) return say(rs, osT(bad), true);
+    } else if (!window.confirm(osT('sqcDisableConfirm').replace('{code}', () => tr.dataset.sqcCode).replace('{label}', () => tr.dataset.sqcLabel))) return;
+    await busy(btn, async () => {
+      say(rs, osT('adminCommonSubmitting'));
+      try { const r = await sqcCall(body); if (r?.success !== true) return say(rs, osT('sqcErrUnknownResult'), true); say(rs, osT('sqcDone')); setTimeout(reload, 800); }
+      catch (err) { say(rs, sqcErrText(err), true); }
+    });
+  }));
+}
+// ==================== TD-1770 结束
+
+// ==================== TD-1835：访问员奖励名单——纯函数（admin/tests/td1835_visitor_reward_ui.test.mjs 现场抽取）
+// 规则都在库里（迁移 20261130210100）；界面只按服务端给的 can 出按钮、做早提示与「码 ⇒ 文案」，⛔ 自己判岗位、⛔ 自己判能不能核、⛔ 把未设定显示成 0。
+const VRW_CODE = /^SFK-[A-HJ-NP-Z2-9]{6}$/;
+const VRW_ERROR_LABEL = { PERMISSION_DENIED: 'vrwErrPermission', OUT_OF_ENTITY_SCOPE: 'vrwErrPermission', VISITOR_CODE_UNUSABLE: 'vrwErrCode', VISITOR_REASON_REQUIRED: 'vrwErrReason', VISITOR_EFFECTIVE_REQUIRED: 'vrwErrFrom',
+  VISITOR_ROW_NOT_FOUND: 'vrwErrNotFound', VISITOR_STATE_CHANGED: 'vrwErrChanged', VISITOR_SAME_PERSON: 'vrwErrSame', VISITOR_IS_SUBJECT: 'vrwErrSubject', BUSY: 'vrwErrBusy' };
+const VRW_ACT_LABEL = { approve: 'vrwActApprove', reject: 'vrwActReject', withdraw: 'vrwActWithdraw', remove: 'vrwActRemove', freeze: 'vrwActFreeze', unfreeze_propose: 'vrwActUnfreezePropose', unfreeze_approve: 'vrwActUnfreezeApprove', unfreeze_reject: 'vrwActUnfreezeReject' };
+const vrwPut = (key, o) => Object.entries(o).reduce((t, [n, v]) => t.split(`{${n}}`).join(String(v)), osT(key));
+const vrwNum = (v) => (Number.isInteger(v) ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '-');
+const vrwDay = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v ?? '')) ? String(v) : '-');   // 服务端给的平台时区日期；⛔ 页面自己算时区
+function vrwErrText(err) {
+  const code = String(err?.errorCode ?? '').trim();
+  if (Object.prototype.hasOwnProperty.call(VRW_ERROR_LABEL, code)) return osT(VRW_ERROR_LABEL[code]);
+  // 断网、超时、500、不认识的码：可能已经做成了 ⇒ 叫人刷新看名单，⛔ 说失败
+  return /^[A-Z][A-Z0-9_]+$/.test(code) && code !== 'INTERNAL' ? vrwPut('vrwErrOther', { code }) + ' ' + osT('vrwErrUnknown') : osT('vrwErrUnknown');
+}
+// 顶部两行：四键设没设（逐项列出没设的）、总预算已领多少（未设定⛔ 显示 0）
+function vrwSummary(d) {
+  const ks = d?.keysSet ?? {}, miss = [['amount', 'vrwKeyAmount', 'cfgMallGroup'], ['total_budget', 'vrwKeyBudget', 'cfgMallGroup'], ['window', 'vrwKeyWindow', 'cfgMallGroup'], ['card_text', 'vrwKeyText', 'cfgComplianceGroup']].filter(([k]) => ks[k] !== true).map(([, l, g]) => vrwPut('vrwKeyIn', { key: osT(l), group: osT(g) }));
+  const used = vrwNum(d?.budget?.granted), total = d?.budget?.total;
+  return [miss.length ? { text: vrwPut('vrwKeysUnset', { list: miss.join(OS_LANG === 'en' ? ', ' : '、') }), bad: true } : { text: osT('vrwKeysOk'), bad: false },
+    Number.isInteger(total) ? { text: vrwPut('vrwBudget', { used, total: vrwNum(total) }), bad: false } : { text: vrwPut('vrwBudgetUnset', { used }), bad: true }];
+}
+// 这一行现在该出哪些按钮：只看状态、冻结标记与服务端给的 can（真判据在库里，这里少出多出都不影响对错）
+function vrwActions(it, can) {
+  const m = can?.manage === true, a = can?.approve === true, frozen = !!it?.frozen_at, asked = !!it?.unfreeze_proposed_at, out = [];
+  if (it?.status === 'pending') { if (a) out.push('approve', 'reject'); if (m) out.push('withdraw'); }
+  if (it?.status === 'active' && m) out.push('remove');
+  if ((it?.status === 'active' || it?.status === 'removed') && !frozen && m) out.push('freeze');
+  if (frozen && !asked && m) out.push('unfreeze_propose');
+  if (frozen && asked && a) out.push('unfreeze_approve', 'unfreeze_reject');
+  return out;
+}
+function vrwWho(it) { return it?.code ? vrwPut('vrwWho', { code: it.code, email: it.email_masked ?? '-' }) : osT('vrwDeleted'); }
+function vrwFlags(it) { return [it?.self_nominated === true ? osT('vrwSelf') : '', it?.backdated === true ? osT('vrwBackdated') : ''].filter(Boolean); }
+function vrwStateLines(it) {
+  const st = { pending: vrwPut('vrwStPending', { n: vrwNum(it?.waiting_days) }), active: osT('vrwStActive'), rejected: osT('vrwStRejected'), removed: osT('vrwStRemoved'), withdrawn: osT('vrwStWithdrawn') };
+  return [Object.prototype.hasOwnProperty.call(st, it?.status) ? st[it.status] : String(it?.status ?? '-'), it?.frozen_at ? osT('vrwFrozen') : '', it?.frozen_at && it?.unfreeze_proposed_at ? osT('vrwUnfreezePending') : '', ...vrwFlags(it)].filter(Boolean);
+}
+function vrwByLines(it) {
+  return [['added_by_name', 'vrwByAdded'], ['decided_by_name', 'vrwByDecided'], ['removed_by_name', 'vrwByRemoved'], ['frozen_by_name', 'vrwByFrozen'], ['unfreeze_proposed_by_name', 'vrwByPropose'], ['unfrozen_by_name', 'vrwByUnfrozen']]
+    .filter(([k]) => typeof it?.[k] === 'string' && it[k] !== '').map(([k, l]) => vrwPut(l, { who: it[k] }));
+}
+function vrwRowHtml(it, can) {
+  const acts = vrwActions(it, can), pair = (x) => `${vrwNum(x?.today)} / ${vrwNum(x?.total)}`;
+  return `<tr data-vrw-id="${escapeHtml(it.id)}"><td>${escapeHtml(vrwWho(it))}</td><td>${vrwStateLines(it).map(escapeHtml).join('<br>')}</td><td>${escapeHtml(vrwDay(it.effective_on))}</td>
+    <td class="muted">${vrwByLines(it).map(escapeHtml).join('<br>')}</td><td>${escapeHtml(pair(it.registered))}</td><td>${escapeHtml(pair(it.gate_passed))}</td><td>${escapeHtml(pair(it.claimed))}</td>
+    <td>${acts.length ? `<input type="text" class="vrw-reason" style="width:160px" maxlength="200" aria-label="${escapeHtml(osT('vrwReason'))}" placeholder="${escapeHtml(osT('vrwReasonPh'))}" />${acts.map((x) => ` <button class="ghost-btn" data-vrw-act="${x}">${escapeHtml(osT(VRW_ACT_LABEL[x]))}</button>`).join('')}` : ''}
+      <span class="status vrw-row-status"></span></td></tr>`;
+}
+function vrwListHtml(d) {
+  const items = [...d.items].sort((x, y) => (x.status === 'pending' ? 0 : 1) - (y.status === 'pending' ? 0 : 1));   // 待核的在前，其余保持服务端次序
+  return items.length ? `<div class="table-scroll" style="overflow-x:auto"><table class="data-table"><thead><tr>${['vrwColWho', 'vrwColState', 'vrwColFrom', 'vrwColBy', 'vrwColReg', 'vrwColGate', 'vrwColClaim', 'vrwColAct'].map((k) => `<th>${escapeHtml(osT(k))}</th>`).join('')}</tr></thead><tbody>${items.map((it) => vrwRowHtml(it, d.can)).join('')}</tbody></table></div>`
+    : `<p class="muted">${escapeHtml(osT('vrwNone'))}</p>`;
+}
+function vrwConfirmText(act, it) {
+  const who = vrwWho(it);
+  if (act === 'remove') return vrwPut('vrwConfirmRemove', { who });
+  if (act === 'freeze') return vrwPut('vrwConfirmFreeze', { who });
+  if (act === 'approve') { const f = vrwFlags(it); return vrwPut('vrwConfirmApprove', { who, date: vrwDay(it?.effective_on), flags: f.length ? f.join(OS_LANG === 'en' ? ', ' : '、') + (OS_LANG === 'en' ? '. ' : '。') : '' }); }
+  return vrwPut('vrwConfirm', { act: osT(VRW_ACT_LABEL[act]), who });
+}
+// ==================== TD-1835 纯函数结束
+
+async function vrwCall(body) { return callFn('sfk-admin-visitor-reward', body); }
+async function renderVisitorRewardTab(el) {
+  el.innerHTML = `<p class="loading">${escapeHtml(osT('adminCommonLoading'))}</p>`;
+  let d;
+  try { d = await vrwCall({ action: 'list' }); if (d?.success !== true || !Array.isArray(d.items) || !d.can) throw Object.assign(new Error(''), { errorCode: 'BAD_RESPONSE' }); }
+  catch (err) { el.innerHTML = `<section class="panel"><p class="status error">${escapeHtml(vrwErrText(err))}</p></section>`; return; }
+  el.innerHTML = `<section class="panel"><h2>${escapeHtml(osT('vrwTitle'))}</h2><p class="muted">${escapeHtml(osT('vrwIntro'))}</p>
+    ${vrwSummary(d).map((x) => `<p class="${x.bad ? 'status error' : 'muted'}">${escapeHtml(x.text)}</p>`).join('')}</section>
+    ${d.can.manage === true ? `<section class="panel"><h3>${escapeHtml(osT('vrwAddTitle'))}</h3><form class="vrw-new">
+      <label style="display:block">${escapeHtml(osT('vrwCode'))} <input type="text" name="code" maxlength="20" autocomplete="off" /></label>
+      <button type="button" class="ghost-btn vrw-lookup">${escapeHtml(osT('vrwLookup'))}</button> <span class="status vrw-found"></span>
+      <label style="display:block">${escapeHtml(osT('vrwFrom'))} <input type="date" name="from" /></label><p class="muted">${escapeHtml(osT('vrwFromNote'))}</p>
+      <label style="display:block">${escapeHtml(osT('vrwReason'))} <input type="text" name="reason" maxlength="200" /></label>
+      <button type="submit">${escapeHtml(osT('vrwAdd'))}</button> <span class="status vrw-new-status"></span></form></section>` : ''}
+    <section class="panel"><h3>${escapeHtml(osT('vrwListTitle'))}</h3>${vrwListHtml(d)}</section>`;
+  const reload = () => renderVisitorRewardTab(el);
+  const say = (node, text, bad) => { node.classList.toggle('error', bad === true); node.textContent = text; };
+  const busy = async (btn, fn) => { if (btn.disabled) return; btn.disabled = true; try { await fn(); } finally { btn.disabled = false; } };
+  if (d.can.manage === true) {
+    const form = el.querySelector('.vrw-new'), ls = el.querySelector('.vrw-found'), fs = el.querySelector('.vrw-new-status'), lb = el.querySelector('.vrw-lookup');
+    const codeNow = () => form.elements.code.value.trim().toUpperCase();
+    let seen = null;   // 查过并给人看过的那一个码；码一改就作废，⛔ 用旧的确认去加新的码
+    form.elements.code.addEventListener('input', () => { seen = null; say(ls, ''); });
+    lb.addEventListener('click', async () => {
+      const code = codeNow(); seen = null;
+      if (!VRW_CODE.test(code)) return say(ls, osT('vrwErrFormat'), true);
+      await busy(lb, async () => {
+        say(ls, osT('adminCommonLoading'));
+        try {
+          const r = await vrwCall({ action: 'lookup', code });
+          if (codeNow() !== code) return say(ls, '');   // 等结果时人改了码
+          if (r?.success !== true || !r.emailMasked) return say(ls, osT('vrwErrUnknown'), true);
+          seen = { code, email: r.emailMasked }; say(fs, ''); say(ls, vrwPut('vrwFound', { code, email: r.emailMasked, date: r.registeredOn ?? '-' }));
+        } catch (err) { say(ls, vrwErrText(err), true); }
+      });
+    });
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const code = codeNow(), from = form.elements.from.value, reason = form.elements.reason.value.trim();
+      if (!VRW_CODE.test(code)) return say(fs, osT('vrwErrFormat'), true);
+      if (!seen || seen.code !== code) return say(fs, osT('vrwErrLookupFirst'), true);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return say(fs, osT('vrwErrFrom'), true);
+      if (reason === '') return say(fs, osT('vrwErrReason'), true);
+      if (!window.confirm(vrwPut('vrwAddConfirm', { code, email: seen.email, date: from }))) return;
+      await busy(form.querySelector('button[type=submit]'), async () => {
+        say(fs, osT('adminCommonSubmitting'));
+        try {
+          const r = await vrwCall({ action: 'add', code, effectiveFrom: from, reason });
+          if (r?.success !== true || r.status !== 'pending') return say(fs, osT('vrwErrUnknown'), true);
+          say(fs, osT(r.selfNominated === true ? 'vrwAddedSelf' : 'vrwAdded')); setTimeout(reload, 1200);
+        } catch (err) { say(fs, vrwErrText(err), true); }
+      });
+    });
+  }
+  el.querySelectorAll('[data-vrw-act]').forEach((btn) => btn.addEventListener('click', async () => {
+    const tr = btn.closest('tr'), rs = tr.querySelector('.vrw-row-status'), reason = tr.querySelector('.vrw-reason').value.trim(), act = btn.dataset.vrwAct, it = d.items.find((x) => x.id === tr.dataset.vrwId);
+    if (reason === '') return say(rs, osT('vrwErrReason'), true);
+    if (!it || !window.confirm(vrwConfirmText(act, it))) return;
+    await busy(btn, async () => {
+      say(rs, osT('adminCommonSubmitting'));
+      try { const r = await vrwCall({ action: act, rowId: it.id, reason }); if (r?.success !== true) return say(rs, osT('vrwErrUnknown'), true); say(rs, osT('vrwDone')); setTimeout(reload, 800); }
+      catch (err) { say(rs, vrwErrText(err), true); }
+    });
+  }));
+}
+// ==================== TD-1835 结束
 
 // ---- TD-38 密码框显隐 ----
 // 给页面里每个 type=password 的输入框补一个显示／隐藏开关（已有自带开关的 #authPassword 跳过）。
