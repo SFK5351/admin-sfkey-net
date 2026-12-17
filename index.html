@@ -7,8 +7,9 @@
      script-src 只放行同源（本地打包的 supabase-js）＋ 下面那段内联脚本的 sha256；⛔ 许任何远程脚本、⛔ 许 unsafe-inline／unsafe-eval。
      ⚠️ 改了内联脚本（含 os_l10n_sync 重新生成文案块）后必须跑 `python3 scripts/build_admin_panel.py csp` 重算哈希，⛔ 则浏览器拒绝执行、整页空白；
         `build_admin_panel.py check` 与闸门 check_admin_no_remote_script.py 会当场拦下。 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9I3kt71QQBRhdzqJlII3YK4W5tQt/4LbJ1Jl3dMtCjM='; connect-src https://ptmfqxfmymhzqgpkxixm.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b3iLIEKyVSP9GJMm2ufa2OmCOV1W19T+HfEs8YJVmyQ='; connect-src https://ptmfqxfmymhzqgpkxixm.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'" />
 <meta name="referrer" content="no-referrer" />
+<!-- 图片来源只放行本项目存储域名（TD-399） -->
 <title>SFK Wellness Admin Console</title>
 <style>
   :root { color-scheme: light; }
@@ -136,6 +137,7 @@
   .cfg-unset { background: #eee; color: #888; font-size: 11px; padding: 1px 6px; border-radius: 9px; white-space: nowrap; }
   .cfg-field-meta { font-size: 11px; color: #888; margin-top: 3px; line-height: 1.45; }
   .cfg-notice-inline { display: block; color: #b26a00; }
+  .cfg-sync-halted { background: #fdecea; color: #b00020; border: 1px solid #b00020; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; font-size: 13px; }
   .cfg-field-err { font-size: 11px; color: #c62828; min-height: 14px; }
   .cfg-checklist { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; }
   .cfg-ordered { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
@@ -284,7 +286,7 @@
 <script src="vendor/supabase-js-2.117.2.umd.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok"></script>
 <script type="module">
   // <<<OS_L10N_GENERATED — 由 tool/os_l10n_sync.py 生成，⛔ 不要手改>>>
-  // 🔴 块指纹 sha256:cfcec0bc6470f49e —— 手改本块会被下次同步默默还原，改 os_l10n.json
+  // 🔴 块指纹 sha256:d3fec5ccad58b9e6 —— 手改本块会被下次同步默默还原，改 os_l10n.json
   // 真源：lib/l10n/os_l10n.json ——改那里再跑 `python3 tool/os_l10n_sync.py`。
   // ⚠️ 合规文案（免责声明那类）⛔ 不在这里，它们走 compliance_strings.json。
   const OS_L10N = {
@@ -458,7 +460,7 @@
     profPostalInvalid: { zh: "邮编格式不对：请填 2～10 位字母或数字，可含空格或连字符（例如 238888）。资料没有保存。", en: "That postal code doesn't look right: use 2–10 letters or digits; spaces or hyphens are fine (for example 238888). Nothing was saved." },
     profContactEmail: { zh: "联系邮箱", en: "Contact email" },
     profSave: { zh: "保存资料", en: "Save profile" },
-    bookingModeHeading: { zh: "预约确认方式", en: "Booking confirmation" },
+    bookingModeHeading: { zh: "预约规则", en: "Booking rules" },
     bookingModeManual: { zh: "需要人工确认新预约（不勾选=预约自动确认）", en: "Require manual confirmation for new bookings (unchecked = auto-confirm)" },
     commonSave: { zh: "保存", en: "Save" },
     hoursHeading: { zh: "营业时间", en: "Business hours" },
@@ -478,10 +480,11 @@
     staffSkills: { zh: "技能标签（逗号分隔，可选）", en: "Skill tags (comma-separated, optional)" },
     staffSkillsPh: { zh: "精油按摩, 深层组织按摩", en: "Aromatherapy massage, Deep tissue massage" },
     staffAdd: { zh: "新增{staffTitle}", en: "Add staff member" },
-    bookingsHeading: { zh: "预约（最近 50 条）", en: "Bookings (latest 50)" },
+    bookingsLimitHint: { zh: "最近 50 条", en: "Latest 50" },
+    bookingsHeading: { zh: "预约日历", en: "Booking calendar" },
     agentInputPh: { zh: "例：怎么修改营业时间？", en: "e.g. How do I change my business hours?" },
     agentSend: { zh: "发送", en: "Send" },
-    ticketHeading: { zh: "技术支持工单", en: "Support tickets" },
+    ticketHeading: { zh: "帮助与工单", en: "Help & tickets" },
     ticketIntro: { zh: "账单疑问、系统故障或其他问题，在这里提交；平台回复后你会在下面看到，也可以继续回复。⚠️ 紧急优先级请只用于<b>影响正常营业</b>的问题。", en: "Submit billing questions, system faults or anything else here. You'll see the platform's reply below and can keep replying. ⚠️ Please use Urgent only for issues that <b>stop you from operating</b>." },
     ticketNewHeading: { zh: "提交新工单", en: "Submit a new ticket" },
     ticketCategory: { zh: "问题类别", en: "Category" },
@@ -498,20 +501,20 @@
     ticketStPending: { zh: "待你回复", en: "Awaiting your reply" },
     ticketStResolved: { zh: "已解决", en: "Resolved" },
     ticketStClosed: { zh: "已关闭", en: "Closed" },
-    billingHeading: { zh: "订阅与账单", en: "Subscription & billing" },
+    billingHeading: { zh: "订阅", en: "Subscription" },
     billingPlansHeading: { zh: "档位", en: "Plans" },
     billingPortalHeading: { zh: "支付方式与历史账单", en: "Payment method & invoices" },
     billingPortalNote: { zh: "更换支付方式、下载发票、取消订阅，都在 Stripe 提供的账单门户里操作。", en: "Change your payment method, download invoices, or cancel — all in the Stripe-hosted billing portal." },
     billingOpenPortal: { zh: "前往 Stripe 账单门户", en: "Open the Stripe billing portal" },
     payoutHeading: { zh: "收款账户", en: "Payout account" },
-    navBookings: { zh: "预约", en: "Bookings" },
+    navBookings: { zh: "预约日历", en: "Booking calendar" },
     navServices: { zh: "服务项目", en: "Services" },
     navStaff: { zh: "{staffTitle}", en: "Staff" },
     navHours: { zh: "营业时间", en: "Hours" },
-    navBookingMode: { zh: "预约确认", en: "Confirmation" },
-    navBilling: { zh: "订阅与账单", en: "Billing" },
+    navBookingMode: { zh: "预约规则", en: "Booking rules" },
+    navBilling: { zh: "订阅", en: "Subscription" },
     navPayout: { zh: "收款账户", en: "Payout" },
-    navTickets: { zh: "技术支持工单", en: "Support" },
+    navTickets: { zh: "帮助与工单", en: "Help & tickets" },
     navProfile: { zh: "机构资料", en: "Profile" },
     ticketLoadFailed: { zh: "工单列表加载失败：", en: "Couldn't load your tickets: " },
     ticketEmpty: { zh: "还没有提交过工单。", en: "You haven't submitted any tickets yet." },
@@ -531,11 +534,11 @@
     agentThinkingStage3: { zh: "比平时慢。可以先看别的页面，对话会保留；也可以转人工同事。", en: "This is taking longer than usual. You can browse other pages — the conversation is kept — or hand it to a human colleague." },
     navGroupDaily: { zh: "每天用", en: "Daily" },
     navGroupBiz: { zh: "经营", en: "Business" },
-    navGroupMoney: { zh: "账务", en: "Money" },
+    navGroupMoney: { zh: "收款与账单", en: "Payments & bills" },
     navGroupSupport: { zh: "设置与支持", en: "Settings & support" },
     navGroupOther: { zh: "其他", en: "Other" },
-    agentTransferred: { zh: "已经帮你转给人工同事了，我们会尽快回复你。回复会出现在上方导航的「技术支持工单」里。", en: "I've passed this to a human colleague — we'll get back to you as soon as we can. Their reply will appear under Support in the top navigation." },
-    agentTransferFailed: { zh: "这次没能转给人工同事。请在上方导航的「技术支持工单」里直接提交，人工永远免费。（错误代码：{err}）", en: "I couldn't pass this to a human colleague. Please submit a ticket under Support in the top navigation — humans are always free. (Error code: {err})" },
+    agentTransferred: { zh: "已经帮你转给人工同事了，我们会尽快回复你。回复会出现在左侧菜单（手机在底部「更多」）的「帮助与工单」里。", en: "I've passed this to a human colleague — we'll get back to you as soon as we can. Their reply will appear under Help & tickets in the left menu (on mobile: More at the bottom)." },
+    agentTransferFailed: { zh: "这次没能转给人工同事。请在左侧菜单（手机在底部「更多」）的「帮助与工单」里直接提交，人工永远免费。（错误代码：{err}）", en: "I couldn't pass this to a human colleague. Please submit a ticket under Help & tickets in the left menu (on mobile: More at the bottom) — humans are always free. (Error code: {err})" },
     agentEmptyReply: { zh: "（没有内容）", en: "(no content)" },
     agentToHuman: { zh: "转人工同事（免费）", en: "Talk to a human (free)" },
     subStNoSubscription: { zh: "未开通", en: "Not subscribed" },
@@ -553,7 +556,7 @@
     billingWhyLapsed: { zh: "计费周期已于 {end} 结束，尚未续期成功。", en: "The billing period ended {end} and hasn't renewed yet." },
     billingWhyNoEnd: { zh: "订阅记录里没有计费周期结束时间，无法确认有效期——请提交工单。", en: "The subscription record has no period end date, so we can't confirm validity — please submit a ticket." },
     billingWhyStatus: { zh: "当前状态：{status}。", en: "Current status: {status}." },
-    billingAiSuspended: { zh: "AI 功能已于 {at} 因超额账单欠费暂停。结清后自动恢复；如有异议，请在「技术支持」提交工单。", en: "AI features were paused on {at} due to an unpaid overage invoice. They resume automatically once it's settled; if you disagree, please submit a support ticket." },
+    billingAiSuspended: { zh: "AI 功能已于 {at} 因超额账单欠费暂停。结清后自动恢复；如有异议，请在「帮助与工单」提交工单。", en: "AI features were paused on {at} due to an unpaid overage invoice. They resume automatically once it's settled; if you disagree, please submit a support ticket." },
     billingLive: { zh: "订阅生效中", en: "Subscription active" },
     billingNotLive: { zh: "订阅未生效", en: "Subscription not active" },
     billingStripeStatus: { zh: "Stripe 状态：", en: "Stripe status: " },
@@ -571,7 +574,7 @@
     billingSubscribeTo: { zh: "开通 {plan}", en: "Subscribe to {plan}" },
     billingEnterpriseTitle: { zh: "<strong>定制版</strong> · 面议定价", en: "<strong>Custom</strong> · pricing on request" },
     planTierCustom: { zh: "定制版", en: "Custom" },
-    billingEnterpriseNote: { zh: "不走自助开通——请在「技术支持」提交工单（类别选「账单与订阅」），我们会联系你。", en: "Not available for self-service — please submit a support ticket (category: Billing & subscription) and we'll get in touch." },
+    billingEnterpriseNote: { zh: "不走自助开通——请在「帮助与工单」提交工单（类别选「账单与订阅」），我们会联系你。", en: "Not available for self-service — please submit a support ticket (category: Billing & subscription) and we'll get in touch." },
     billingChangeNote: { zh: "换档、取消、更换支付方式：取消与改卡在下方 Stripe 账单门户；换档请提交工单。", en: "Changing plan, cancelling, or updating your card: cancel and card changes are in the Stripe billing portal below; plan changes go through a support ticket." },
     billingDuplicateWarn: { zh: "你已经有一条订阅，只是当前没有正常生效——请到下方 Stripe 账单门户更新支付方式或结清欠款，不要在这里重复开通（会产生两笔扣款）。", en: "You already have a subscription — it's just not currently active. Please update your payment method or settle the balance in the Stripe billing portal below. Do not subscribe again here (that would create two charges)." },
     billingCreatingCheckout: { zh: "正在创建订阅结账会话...", en: "Creating your checkout session…" },
@@ -630,10 +633,10 @@
     feeTierOwnWithTokenNote: { zh: "这部分是你给顾客的折扣；平台不因此向你收费，佣金仍为 0。", en: "This part is a discount you give your customer; the platform does not charge you for it, and commission stays at 0." },
     feeTierPlatform: { zh: "平台客户", en: "Platform customer" },
     payoutHowItWorks: { zh: "收款走 Stripe Connect：顾客付款时钱<strong>直接进你自己的 Stripe 余额</strong>，SFK 在同一笔交易里按平台佣金比例抽成，不经过 SFK 账户中转。", en: "Payments run through Stripe Connect: when a customer pays, the money goes <strong>straight into your own Stripe balance</strong>. SFK takes its platform commission within the same transaction — funds never pass through an SFK account." },
-    payoutPrereq: { zh: "⚠️ <strong>前置条件</strong>：开通收款账户需要你先有一份<strong>生效中的订阅</strong>。还没订阅的话，请先到「订阅与账单」开通。", en: "⚠️ <strong>Prerequisite</strong>: setting up a payout account requires an <strong>active subscription</strong>. If you don't have one yet, start in Subscription & billing." },
+    payoutPrereq: { zh: "⚠️ <strong>前置条件</strong>：开通收款账户需要你先有一份<strong>生效中的订阅</strong>。还没订阅的话，请先到「订阅」开通。", en: "⚠️ <strong>Prerequisite</strong>: setting up a payout account requires an <strong>active subscription</strong>. If you don't have one yet, start in Subscription." },
     payoutRequestingLink: { zh: "正在向 Stripe 申请开通链接...", en: "Requesting a setup link from Stripe…" },
     payoutAlreadyDone: { zh: "这个收款账户已经开通完成了。", en: "This payout account is already set up." },
-    errSubscriptionRequired: { zh: "需要先有一份生效中的订阅才能开通收款账户——请到「订阅与账单」开通后再回来。", en: "You need an active subscription before you can set up a payout account — start in Subscription & billing, then come back." },
+    errSubscriptionRequired: { zh: "需要先有一份生效中的订阅才能开通收款账户——请到「订阅」开通后再回来。", en: "You need an active subscription before you can set up a payout account — start in Subscription, then come back." },
     errNotYourInstitution: { zh: "你没有这家机构的权限。", en: "You don't have permission for this organization." },
     errInvalidRequest: { zh: "请求参数不对，请刷新页面重试。", en: "The request wasn't valid — please refresh and try again." },
     errAccountRecordFailed: { zh: "账户记录保存失败，请提交工单，我们来查。", en: "We couldn't save the account record — please submit a ticket and we'll look into it." },
@@ -642,7 +645,7 @@
     tokenCreatingOrder: { zh: "正在创建支付订单...", en: "Creating your payment order…" },
     tokenIssuing: { zh: "发放中...", en: "Issuing…" },
     tokenIssued: { zh: "发放成功。", en: "Issued." },
-    errTokenEcosystemRequiresPro: { zh: "机构奖励点数是 Pro / 定制版的权益，且需要订阅当前有效——请到「订阅与账单」确认后再试。", en: "Institution reward points are a Pro / Custom benefit and require an active subscription — please check under \"Subscription & billing\" and try again." },
+    errTokenEcosystemRequiresPro: { zh: "机构奖励点数是 Pro / 定制版的权益，且需要订阅当前有效——请到「订阅」确认后再试。", en: "Institution reward points are a Pro / Custom benefit and require an active subscription — please check under \"Subscription\" and try again." },
     errRedemptionNotEnabled: { zh: "你还没有开启「接受平台奖励点数折扣」。", en: "You haven't switched on \"Accept Platform reward points discounts\" yet." },
     errCustomerNotFound: { zh: "这个邮箱不是已注册的 SFK 账号——请让顾客先注册，或核对邮箱。", en: "That email isn't a registered SFK account — ask the customer to sign up first, or check the address." },
     errAmountMustBeInteger: { zh: "数量必须是整数。", en: "The amount must be a whole number." },
@@ -662,18 +665,20 @@
     tokenRedemptionOn: { zh: "已开启，Wellness Hub 展示会同步更新。", en: "Switched on — your Wellness Hub listing will update accordingly." },
     tokenRedemptionOff: { zh: "已关闭。", en: "Switched off." },
     billingUnitBody: { zh: "AI 用量按 <strong>Token 数</strong>计（按模型分别累计输入/输出 Token），不按对话次数。", en: "AI usage is measured in <strong>Tokens</strong> (input and output counted separately per model), not by number of conversations." },
-    navProcurement: { zh: "耗材采购", en: "Supplies" },
+    navProcurement: { zh: "采购", en: "Purchasing" },
     instNotFoundTitle: { zh: "未找到该机构", en: "Organization not found" },
     instNotFoundBody: { zh: "这个地址对应的机构不存在，或还没有通过审核。", en: "There's no organization at this address, or it hasn't been approved yet." },
     hoursNotSet: { zh: "未设置", en: "Not set" },
     svcIncompleteTagPublic: { zh: "（资质信息不全，暂不可预约）", en: "(licence details incomplete — not bookable)" },
     svcEmptyPublic: { zh: "这家机构还没有上架任何服务项目。", en: "This organization hasn't listed any services yet." },
     bookingServiceUnavailable: { zh: "（服务信息不可用）", en: "(service details unavailable)" },
-    myBookingPay: { zh: "去支付", en: "Pay now" },
+    unpaidTitle: { zh: "待付款", en: "Payment pending" },
+    myBookingPay: { zh: "继续付款", en: "Continue payment" },
     myBookingHoldExpired: { zh: "预约保留已过期", en: "Hold expired" },
     myBookingCancel: { zh: "取消预约", en: "Cancel booking" },
     myBookingReview: { zh: "评价这次服务", en: "Leave a review" },
     myBookingReviewed: { zh: "已评价", en: "Reviewed" },
+    myBookingReviewSubmitted: { zh: "已提交，谢谢您的评价", en: "Submitted. Thank you for your review." },
     myBookingsEmpty: { zh: "在这家机构还没有预约记录。", en: "You have no bookings with this organization yet." },
     reviewStars: { zh: "{n} 星", en: "{n} star(s)" },
     reviewCommentPh: { zh: "说说这次体验（可选）", en: "Tell us about your visit (optional)" },
@@ -683,6 +688,19 @@
     bookingStaffLabel: { zh: "{staffTitle}（可选——不指定时，该机构同一时段只接受 1 个预约；选定{staffTitle}后，按这位{staffTitle}的时间表判断是否可约）", en: "Staff member (optional — if none is chosen, the organization accepts one booking per time slot; if one is chosen, availability follows that staff member's schedule)" },
     bookingStaffAny: { zh: "不指定{staffTitle}", en: "No preference" },
     bookingDateLabel: { zh: "日期", en: "Date" },
+    bsTitle: { zh: "预约成功", en: "Booking confirmed" },
+    bsTitlePending: { zh: "已提交，等店家确认", en: "Sent — waiting for the shop to confirm" },
+    bsTitleProcessing: { zh: "付款处理中", en: "Processing your payment" },
+    bsCode: { zh: "预约号 {code}", en: "Booking {code}" },
+    bsFrozen: { zh: "已冻结 S${amount}，服务完成后才扣", en: "S${amount} on hold — charged only after your visit" },
+    bsPaid: { zh: "已支付 S${amount}", en: "Paid S${amount}" },
+    bsAtVenue: { zh: "到店付 S${amount}", en: "Pay S${amount} at the shop" },
+    bsViewMine: { zh: "查看我的预约", en: "View my bookings" },
+    bsCalendar: { zh: "加到手机日历", en: "Add to calendar" },
+    bsBack: { zh: "回到预约服务", en: "Back to Book a service" },
+    bsHint: { zh: "要改时间或取消，在「我的预约」里操作。", en: "To change the time or cancel, go to My bookings." },
+    bsPayUnread: { zh: "暂时查不到付款状态，请稍后在「我的预约」里查看。", en: "We can't check the payment status right now. Please look in My bookings later." },
+    custPayReadFailed: { zh: "付款状态暂时读不到，请刷新页面。", en: "We couldn't load the payment status. Please refresh the page." },
     myBookingsHeading: { zh: "我的预约", en: "My bookings" },
     scopedTokenHeading: { zh: "我在这家店的机构奖励点数", en: "My Institution reward points here" },
     slotsLoading: { zh: "查询可订时段...", en: "Checking available slots…" },
@@ -720,7 +738,7 @@
     publicCredentialsIncomplete: { zh: "资质信息不全", en: "Licence details incomplete" },
     returnConnectDone: { zh: "收款账户资料已提交给 Stripe。⚠️ Stripe 审核完才会真正开通，状态见下方「收款账户」——不是立刻可收款。", en: "Your payout details have been submitted to Stripe. ⚠️ Stripe still has to review them before payouts are enabled — see the Payout account section below. It isn't live immediately." },
     returnConnectRefresh: { zh: "这个开通链接已失效（一次性、有时效）。请回到「收款账户」页，重新点页面上的按钮。", en: "This setup link has expired (single-use and time-limited). Please go back to the “Payout account” page and click the button there again." },
-    returnSubscriptionOk: { zh: "订阅已提交。下方「订阅与账单」会在 Stripe 回执到达后更新（通常几秒）。", en: "Subscription submitted. The Subscription & billing section below updates once Stripe's confirmation arrives (usually within seconds)." },
+    returnSubscriptionOk: { zh: "订阅已提交。下方「订阅」会在 Stripe 回执到达后更新（通常几秒）。", en: "Subscription submitted. The Subscription section below updates once Stripe's confirmation arrives (usually within seconds)." },
     returnSubscriptionCancelled: { zh: "你取消了这次订阅结账，没有产生任何扣款。", en: "You cancelled the subscription checkout — nothing was charged." },
     returnTokenOk: { zh: "Token 购买已提交，余额会在回执到达后更新。", en: "Token purchase submitted — your balance updates once the confirmation arrives." },
     returnTokenCancelled: { zh: "你取消了这次 Token 购买，没有产生任何扣款。", en: "You cancelled the Token purchase — nothing was charged." },
@@ -1248,9 +1266,9 @@
     billingWeeklyContractQuota: { zh: "按合约额度（未设固定周额度）", en: "Per contract (no fixed weekly allowance)" },
     billingWeeklyNoQuotaYet: { zh: "本档位的周额度尚未公布，暂不显示用量占比。", en: "The weekly allowance for this plan hasn't been announced yet, so no usage percentage is shown." },
     billingWeeklyUsageHeading: { zh: "本周 AI 用量", en: "This week's AI usage" },
-    discoverTitle: { zh: "找一家健康服务机构", en: "Find a wellness provider" },
+    discoverTitle: { zh: "预约服务", en: "Book a service" },
     discoverNotEndorsement: { zh: "<b>排序只按店名，不代表推荐。</b>SFK 不对任何机构的服务质量、资质真伪作背书 —— 请自行核实后再决定。", en: "<b>Sorted by name only — this is not a recommendation.</b> SFK does not endorse any provider's service quality or credentials — please verify for yourself before deciding." },
-    discoverInputPh: { zh: "预约店名、服务（如推拿、体检）", en: "Book a place or service (e.g. massage, health check)" },
+    discoverInputPh: { zh: "预约店名、服务（如推拿、美容）", en: "Book a place or service" },
     discoverBookBtn: { zh: "预约", en: "Book" },
     discoverRecent: { zh: "最近找过", en: "Recent" },
     discoverAll: { zh: "全部", en: "All" },
@@ -1259,14 +1277,29 @@
     discoverFoundN: { zh: "找到 {n} 家 · 店名或服务里有「{q}」", en: "{n} found · name or service contains \"{q}\"" },
     discoverNoMatchTitle: { zh: "没有找到", en: "Nothing found" },
     discoverNoMatchBody: { zh: "换个词，或换个分类、区域再试。", en: "Try another word, category or area." },
-    discoverPriceFrom: { zh: "本店 {price} 起", en: "From {price}" },
+    discoverNoShopsNearBody: { zh: "换个区域，或看看全部区域的店。", en: "Try another area, or see places in all areas." },
+    bk4Tomorrow: { zh: "明天", en: "Tomorrow" },
+    bk4OpenCal: { zh: "打开日历", en: "Open calendar" },
+    bk4GridNote: { zh: "时间按店所在地（{tz}）显示，灰色的已约满。", en: "Times are shown in the place's local time ({tz}). Grey times are fully booked." },
+    bk4FreeAt: { zh: "{t} 有空", en: "Free at {t}" },
+    bk4BusyAt: { zh: "{t} 没空", en: "Not free at {t}" },
+    bk4StaffFoot2: { zh: "照片与介绍由店家填写；资质由机构自行声明，平台不核实。", en: "Photos and profiles are provided by the place. Qualifications are declared by the organization and are not verified by the platform." },
+    bk4GoVenue: { zh: "确认预约，到店付款", en: "Confirm and pay at the place" },
+    bk4StepBarPay: { zh: "付款", en: "Pay" },
+    bk4StepBarTime: { zh: "日期时间", en: "Date & time" },
+    discoverNoMatchFor: { zh: "没有找到「{q}」", en: "Nothing found for \"{q}\"" },
+    discoverSeeAllNearby: { zh: "看附近所有店", en: "See all places nearby" },
+    discoverNoShopsNear: { zh: "这附近还没有店", en: "No places near here yet" },
+    discoverChangeArea: { zh: "换个区域", en: "Change area" },
+    discoverClearQuery: { zh: "清空", en: "Clear" },
+    discoverPriceFrom: { zh: "{price} 起", en: "From {price}" },
     discoverPriceFree: { zh: "免费", en: "Free" },
     discoverHasFree: { zh: "有免费项目", en: "Free options" },
-    discoverUseLocation: { zh: "允许使用位置", en: "Use my location" },
-    discoverNoThanks: { zh: "不用，我自己选区域", en: "No thanks, I'll pick an area" },
+    discoverUseLocation: { zh: "允许", en: "Allow" },
+    discoverNoThanks: { zh: "自己选区域", en: "Pick an area" },
     discoverLocating: { zh: "正在获取位置…", en: "Getting your location…" },
     discoverLocationDenied: { zh: "没有拿到位置，先按店名排。可以选一个区域。", en: "We couldn't get your location, so places are sorted by name. You can pick an area." },
-    discoverDistanceKm: { zh: "约 {km} km", en: "~{km} km" },
+    discoverDistanceKm: { zh: "{km} km", en: "{km} km" },
     discoverNoLocation: { zh: "未提供位置", en: "Location not provided" },
     discoverNotEndorsementDist: { zh: "<b>排序只按距离，不代表推荐。</b>SFK 不对任何机构的服务质量、资质真伪作背书 —— 请自行核实后再决定。", en: "<b>Sorted by distance only — this is not a recommendation.</b> SFK does not endorse any provider's service quality or credentials — please verify for yourself before deciding." },
     discoverNavigate: { zh: "导航", en: "Directions" },
@@ -1274,8 +1307,51 @@
     discoverContactToBook: { zh: "联系机构预约", en: "Contact to book" },
     discoverServicesLabel: { zh: "服务项目：", en: "Services: " },
     discoverMoreServices: { zh: " 等 {n} 项", en: " and {n} more" },
-    discoverEmptyTitle: { zh: "这里还没有机构", en: "No providers listed yet" },
-    discoverEmptyBody: { zh: "SFK 的机构目录正在建设中，第一批机构还在入驻。也可以直接在 SFK 商城看看已上架的健康服务。", en: "The SFK provider directory is still being built — the first providers are onboarding. You can also browse the health services already listed in the SFK store." },
+    discoverEmptyTitle: { zh: "这里还没有入驻的店", en: "No providers here yet" },
+    discoverCatEmptyTitle: { zh: "这一区还没有这类店", en: "No places of this kind here yet" },
+    discoverPromoFace: { zh: "{amt} 券", en: "{amt} voucher" },
+    discoverPointsPct: { zh: "点数最多抵 {n}%", en: "Points cover up to {n}%" },
+    discoverShopGone: { zh: "这家店暂时没法直接打开，先看看其他的吧", en: "That place can't be opened directly right now. Have a look at these instead." },
+    shopPromoUntil: { zh: "到 {d}", en: "until {d}" },
+    shopCouponByShop: { zh: "由这家店提供", en: "Offered by this shop" },
+    shopCouponOnline: { zh: "在线付款时使用", en: "Use when paying online" },
+    discoverEarliestToday: { zh: "最早可约 今天 {t}", en: "Earliest today {t}" },
+    discoverFromToday: { zh: "今天 {t} 起可约", en: "Available from {t} today" },
+    shopPointsLine: { zh: "这家店收点数：付款时最多抵 {n}%", en: "This shop accepts points: up to {n}% off at checkout" },
+    discoverNoEndorsement: { zh: "SFK 不对任何机构的服务质量、资质真伪作背书 —— 请自行核实后再决定。", en: "SFK does not endorse any provider's service quality or credentials — please verify for yourself before deciding." },
+    shopServicesTitle: { zh: "服务", en: "Services" },
+    shopAllServices: { zh: "全部 {n} 项", en: "All {n}" },
+    shopPickService: { zh: "选项目，去预约", en: "Choose a service" },
+    discoverSortByDistance: { zh: "按距离排", en: "Sorted by distance" },
+    discoverSortByName: { zh: "按店名排", en: "Sorted by name" },
+    discoverPromoTitle: { zh: "有优惠券的店", en: "Places with vouchers" },
+    shopMenuLabel: { zh: "更多（语言、登录）", en: "More (language, sign in)" },
+    bk4HoursWeek: { zh: "看整周", en: "See the week" },
+    discoverDismiss: { zh: "关闭", en: "Close" },
+    discoverBack: { zh: "返回", en: "Back" },
+    discoverFilterNearest: { zh: "离我最近", en: "Nearest" },
+    discoverFilterPromo: { zh: "有优惠券", en: "Has vouchers" },
+    discoverTagPromo: { zh: "领券", en: "Voucher" },
+    discoverTagPoints: { zh: "可用点数", en: "Points accepted" },
+    discoverTagToday: { zh: "今天可约", en: "Open today" },
+    discoverNearbyTitle: { zh: "附近的店", en: "Nearby places" },
+    discoverMapLink: { zh: "地图", en: "Map" },
+    discoverMapTitle: { zh: "{t} · 地图", en: "{t} · Map" },
+    discoverMapList: { zh: "列表", en: "List" },
+    discoverMapSeeShop: { zh: "看这家店", en: "View this place" },
+    discoverMapLoading: { zh: "正在加载地图…", en: "Loading the map…" },
+    discoverMapFailed: { zh: "地图暂时打不开，可以先看列表。", en: "The map can't be shown right now. You can use the list instead." },
+    discoverMapNoPins: { zh: "这些店还没有标上位置，可以先看列表。", en: "These places aren't on the map yet. You can use the list instead." },
+    discoverEmptyBody: { zh: "我们正在邀请附近的健康服务机构加入。", en: "We're inviting health service providers near you to join." },
+    discoverReferBtn: { zh: "把 SFK 推荐给常去的店", en: "Recommend SFK to a place you visit" },
+    discoverTabLife: { zh: "健康生活", en: "Wellness" },
+    discoverTabMedical: { zh: "医疗", en: "Medical" },
+    discoverTabMedicalSoon: { zh: "医疗 · 暂未开放", en: "Medical · not open yet" },
+    appEmbedSigningIn: { zh: "正在登录…", en: "Signing you in…" },
+    appEmbedRetry: { zh: "请回到 App 重试", en: "Please go back to the app and try again" },
+    discoverLocTitle: { zh: "按距离给您排店？", en: "Sort places by distance?" },
+    discoverLocBody: { zh: "只用来算离您多远，不保存、不上传。", en: "Only used to work out how far you are. Not saved or uploaded." },
+    discoverNearMe: { zh: "我附近", en: "Near me" },
     discoverPendingCredTag: { zh: "（资质待核）", en: "(credentials pending)" },
     forkConsumerDirectoryCta: { zh: "看看有哪些机构 →", en: "Browse providers →" },
     referralMyCode: { zh: "我的推荐码：", en: "My referral code: " },
@@ -1290,12 +1366,16 @@
     agentDockCollapse: { zh: "收起 SFK Agent", en: "Collapse SFK Agent" },
     agentDockExpand: { zh: "SFK Agent", en: "SFK Agent" },
     agentDockResize: { zh: "拖动调整 SFK Agent 宽度", en: "Drag to resize SFK Agent" },
-    agentUnavailable: { zh: "SFK Agent 暂时不可用（{err}）。你可以在上方导航的「技术支持工单」里直接提交工单，人工永远免费。", en: "SFK Agent is temporarily unavailable ({err}). You can submit a ticket under Support in the top navigation instead — humans are always free." },
+    agentUnavailable: { zh: "SFK Agent 暂时不可用（{err}）。你可以在左侧菜单（手机在底部「更多」）的「帮助与工单」里直接提交工单，人工永远免费。", en: "SFK Agent is temporarily unavailable ({err}). You can submit a ticket under Help & tickets in the left menu (on mobile: More at the bottom) instead — humans are always free." },
     agentRoleMe: { zh: "我", en: "Me" },
     agentHumanTicketNote: { zh: "（机构在 SFK Agent 里点了转人工）", en: "(Organization tapped \"talk to a human\" inside SFK Agent)" },
     agentScopeInstitution: { zh: "B 端·SFK Agent", en: "B2B · SFK Agent" },
     agentScopeConsumer: { zh: "C 端·客服", en: "Consumer · Support" },
     csEmailOnlyNotice: { zh: "客服目前通过邮件提供：请发送邮件至 help@sfkey.com，我们会尽快回复。", en: "Support is currently available by email. Please write to help@sfkey.com and we will reply as soon as we can." },
+    csHelpClose: { zh: "关闭", en: "Close" },
+    csHelpCopy: { zh: "复制地址", en: "Copy address" },
+    csHelpCopied: { zh: "已复制", en: "Copied" },
+    csHelpCopyFailed: { zh: "请长按地址复制", en: "Press and hold the address to copy" },
     csConfiguringAlert: { zh: "客服功能正在配置中，暂时无法使用。", en: "Customer support is still being set up and is not available yet." },
     billingTermsHeadingExplicit: { zh: "订阅条款说明", en: "Subscription terms" },
     billingAcceptCheckboxLabel: { zh: "我已阅读并接受以上全部条款，包括《SFK OS 订阅协议》与《平台服务协议》", en: "I have read and accept all of the terms above, including the SFK OS Subscription Agreement and the Platform Services Agreement" },
@@ -1317,7 +1397,7 @@
     billingIncludedLabel: { zh: "内含额度", en: "Included allowance" },
     billingOverageLabel: { zh: "超额计费", en: "Additional usage" },
     billingWeeklyQuotaLabel: { zh: "周额度用完即停", en: "Weekly allowance — service pauses when used up" },
-    billingWeeklyQuotaBody: { zh: "AI 额度按周核定（周一 00:00 至周日 24:00，新加坡时间）。用完当周即暂停，下周一 00:00（新加坡时间）自动恢复；在那之前如果有事情要处理，可以在导航的「技术支持工单」里提交。未用完的额度不结转到下周。", en: "Your AI allowance is set weekly (Monday 00:00 to Sunday 24:00, Singapore time). When it runs out, service pauses for the rest of that week and resumes automatically on Monday at 00:00 (Singapore time). Until then, if you need something handled, you can submit it under \"Support\" in the navigation. Unused allowance does not carry over." },
+    billingWeeklyQuotaBody: { zh: "AI 额度按周核定（周一 00:00 至周日 24:00，新加坡时间）。用完当周即暂停，下周一 00:00（新加坡时间）自动恢复；在那之前如果有事情要处理，可以在导航的「帮助与工单」里提交。未用完的额度不结转到下周。", en: "Your AI allowance is set weekly (Monday 00:00 to Sunday 24:00, Singapore time). When it runs out, service pauses for the rest of that week and resumes automatically on Monday at 00:00 (Singapore time). Until then, if you need something handled, you can submit it under \"Help & tickets\" in the navigation. Unused allowance does not carry over." },
     topupHeading: { zh: "加量包", en: "Top-up" },
     topupBalance: { zh: "加量包余额：{tokens} Token（约 S${sgd}）", en: "Top-up balance: {tokens} Token (about S${sgd})" },
     topupLedgerHeading: { zh: "最近记录", en: "Recent activity" },
@@ -1344,7 +1424,7 @@
     billingChargeBody: { zh: "由 Stripe 按月自动结算，从你预留的支付方式扣款。", en: "Billed monthly by Stripe from the payment method on file." },
     billingPeriodWeekly: { zh: "AI 额度周期：每周一 00:00 重置（新加坡时间）", en: "AI allowance cycle: resets every Monday 00:00 (Singapore time)" },
     billingNoUsageThisWeek: { zh: "本周还没有 AI 用量记录。", en: "No AI usage recorded this week yet." },
-    procHeading: { zh: "耗材采购", en: "Supplies procurement" },
+    procHeading: { zh: "采购", en: "Purchasing" },
     procStateLoadFailed: { zh: "采购状态加载失败：", en: "Couldn't load procurement status: " },
     procNotEnabled: { zh: "未开通", en: "Not enabled" },
     procNotEnabledDesc: { zh: "采购功能会在你的机构<strong>审核通过（绿区）且订阅生效</strong>后自动开通，不需要单独申请。如果两个条件都满足但这里仍显示未开通，请提交工单。", en: "Procurement is enabled automatically once your institution is <strong>approved (green tier) and has an active subscription</strong> — no separate application needed. If both are true and this still says Not enabled, please open a support ticket." },
@@ -1427,7 +1507,7 @@
     procOrderItemsLoadFailed: { zh: "明细加载失败：", en: "Couldn't load items: " },
     errProcNotEnabled: { zh: "你的机构还没有开通采购功能——需要审核通过（绿区）且订阅生效。", en: "Procurement isn't enabled for your institution yet — it requires an approved (green tier) institution with an active subscription." },
     errProcNotRealInstitution: { zh: "测试机构不能提交采购单——每张采购单都会在 Wellness Hub 生成真实订单。", en: "Test institutions can't place orders — every order creates a real order in the Wellness Hub." },
-    errProcSubscriptionRequired: { zh: "下单需要一份生效中的订阅——请到「订阅与账单」开通后再回来。", en: "Placing an order requires an active subscription — please set one up under Billing and come back." },
+    errProcSubscriptionRequired: { zh: "下单需要一份生效中的订阅——请到「订阅」开通后再回来。", en: "Placing an order requires an active subscription — please set one up under Subscription and come back." },
     errProcLocationNotFound: { zh: "选中的收货地点不可用（可能已被停用）——刷新页面重选。", en: "The selected delivery location isn't available (it may have been deactivated) — refresh and pick another." },
     errProcItemNotFound: { zh: "有商品在 Wellness Hub 那边已经下架或变更了——请移除后重新加入。", en: "An item is no longer available on Wellness Hub — remove it and add it again." },
     errProcUserNotFound: { zh: "这个邮箱不是已注册的 SFK 账号——请让对方先注册，或核对邮箱。", en: "That email isn't a registered SFK account — ask them to sign up first, or check the address." },
@@ -1437,7 +1517,7 @@
     adminInstWholesaleNone: { zh: "未定档", en: "None" },
     adminInstWholesaleSaving: { zh: "正在保存批发档...", en: "Saving wholesale tier…" },
     adminInstWholesaleSaved: { zh: "批发档已保存。", en: "Wholesale tier saved." },
-    adminInstWholesaleNote: { zh: "定档后，该机构在门户「耗材采购」里看到的价格会按对应折扣自动变化；未定档＝按零售价。", en: "Once assigned, that institution sees discounted prices under Supplies in the portal; unassigned = retail price." },
+    adminInstWholesaleNote: { zh: "定档后，该机构在门户「采购」里看到的价格会按对应折扣自动变化；未定档＝按零售价。", en: "Once assigned, that institution sees discounted prices under Supplies in the portal; unassigned = retail price." },
     cfgLoadingPerms: { zh: "正在确认你的岗位与权限…", en: "Checking your positions and permissions…" },
     cfgLoadingConfigs: { zh: "正在读取平台配置…", en: "Loading platform configuration…" },
     cfgLoadingRender: { zh: "正在生成参数界面…", en: "Building the parameter forms…" },
@@ -1773,9 +1853,15 @@
     cfgEmergencyReviewNotice: { zh: "紧急暂停会立即生效，当地合规岗须在这个时限内补核（确认或驳回恢复）；逾期每小时告警一次。未设定时紧急暂停不可用，只能走常规两人审批。改动须负责人核准。", en: "An emergency suspension takes effect at once; local compliance must review it (confirm, or reject and restore) within this deadline, with an alert every hour once overdue. While unset, emergency suspension is unavailable and only the standard two-person process can be used. Changes need principal approval." },
     cfgEmergencyReviewHours: { zh: "补核时限", en: "Review deadline" },
     cfgLicenseReverifyLabel: { zh: "持照医疗机构牌照复核周期", en: "Licensed medical re-verification cycle" },
-    cfgLicenseReverifyNotice: { zh: "持照医疗档机构（诊所、医美、自报持照的体检中心）的牌照，从最近一次核实为「属实」起，每隔这么多个月要由牌照核实岗按官方公开登记重新核实一次。到期后系统每天检查，在该机构所属公司名下发一条提醒；只提醒，不会自动下线机构。未设定时不提醒。取值由子公司董事决议确定；改动由当地合规岗提出、负责人核准。", en: "Licences of licensed medical institutions (clinics, medical aesthetics, check-up centres that declared a licence) must be re-verified by a licence verifier against the official public register this many months after the last \"verified\" check. Once due, a daily check raises a reminder under the institution’s company; it only reminds and never takes the institution offline. While unset, no reminders are sent. The value is set by subsidiary board resolution; local compliance proposes, the principal approves." },
+    cfgLicenseReverifyNotice: { zh: "持照医疗档机构（诊所、医美、体检中心，以及自报持照的机构）的牌照，从最近一次核实为「属实」起，每隔这么多个月要由牌照核实岗按官方公开登记重新核实一次。到期后系统每天检查，在该机构所属公司名下发一条提醒；只提醒，不会自动下线机构。未设定时不提醒。取值由子公司董事决议确定；改动由当地合规岗提出、负责人核准。", en: "Licences of licensed medical institutions (clinics, medical aesthetics, check-up centres, and any institution that declared a licence) must be re-verified by a licence verifier against the official public register this many months after the last \"verified\" check. Once due, a daily check raises a reminder under the institution’s company; it only reminds and never takes the institution offline. While unset, no reminders are sent. The value is set by subsidiary board resolution; local compliance proposes, the principal approves." },
     cfgLicenseReverifyField: { zh: "复核周期", en: "Re-verification cycle" },
     cfgLicenseReverifyUnset: { zh: "留空＝未设定＝不提醒。必须是 1 或更大的整数（0 不代表「立刻到期」，会被拒绝）。", en: "Leave blank = not set = no reminders. Must be a whole number of 1 or more (0 does not mean \"due now\" and is rejected)." },
+    cfgInfraKeyExpiryLabel: { zh: "基础设施钥匙到期提醒", en: "Infrastructure key expiry reminders" },
+    cfgInfraKeyExpiryNotice: { zh: "钥匙清单里有到期日的钥匙（例如安卓 Apple 登录的 client secret，最长半年），到期前按下面两个天数各提醒一次；有到期日却还没登记的，按第三个天数定期提醒，直到登记为止。提醒发给运营岗；只提醒，不会改动任何钥匙。某一项留空＝未设定：那一项不提醒，系统每天记一条「未设定」提示。", en: "For keys in the key register that expire (for example the Android Sign in with Apple client secret, at most six months), a reminder is sent once at each of the first two day counts before expiry. Keys that expire but have no expiry date recorded are reminded every third-count days until recorded. Reminders go to Operations; they only remind and never change any key. A blank item means not set: that reminder is not sent and a daily not-set notice is logged." },
+    cfgInfraKeyExpiryFirst: { zh: "第一次提醒：到期前", en: "First reminder: days before expiry" },
+    cfgInfraKeyExpirySecond: { zh: "第二次提醒：到期前", en: "Second reminder: days before expiry" },
+    cfgInfraKeyExpiryUnreg: { zh: "到期日未登记：每隔", en: "Expiry date not recorded: remind every" },
+    cfgInfraKeyExpiryUnset: { zh: "留空＝未设定＝这一项不提醒。必须是 1 或更大的整数（0 会被拒绝）。", en: "Leave blank = not set = this reminder is not sent. Must be a whole number of 1 or more (0 is rejected)." },
     errEntityScopeDenied: { zh: "这家机构不属于你所在的公司。", en: "This institution does not belong to your company." },
     cfgEntityPrefix: { zh: "所属主体：", en: "Entity: " },
     cfgComplianceApproverHint: { zh: "须由负责人核准", en: "Requires approval by a principal" },
@@ -1995,7 +2081,7 @@
     errCurrencyNotConfigured: { zh: "这家机构所在国家/地区还没有开通在线收款的结算币种，暂时无法在线支付——请到店付款，或直接联系机构确认付款方式。", en: "This organization’s country/region does not yet have a settlement currency enabled for online payments, so you cannot pay online right now — please pay at the venue, or contact the organization to arrange payment." },
     walkinCurrencyNotConfigured: { zh: "这家商家所在地区还没有开通在线收款", en: "Online payment is not yet enabled in this merchant’s region" },
     orgPayAtVenueOnly: { zh: "你所在地区暂未开通在线收款，所以这里开不了扫码付款单。顾客仍可正常预约，到店付款即可。", en: "Online payment is not enabled in your region yet, so a scan-to-pay bill can’t be created here. Customers can still book as usual and pay at your venue." },
-    errPayAtVenueOnly: { zh: "这家商家所在地区还没有开通在线收款，预约已经成立，到店付款即可。", en: "Online payment is not yet enabled in this merchant’s region. Your booking is confirmed — please pay at the venue." },
+    errPayAtVenueOnly: { zh: "这家店暂时只接受到店付款。", en: "This place only takes payment at the venue for now." },
     bookingPayAtVenueBadge: { zh: "到店付款", en: "Pay at venue" },
     orgCurrencyNotConfigured: { zh: "你所在国家/地区的收款币种还没有开通，我们会尽快开通；在此之前无法向顾客收款。", en: "The settlement currency for your country/region is not enabled yet. We are working on it; until then you cannot collect payments from customers." },
     reviewHasIssue: { zh: "这次服务有问题，我要先和机构沟通", en: "Something went wrong — I want to raise it with the organization first" },
@@ -2252,12 +2338,12 @@
     partnerAssetOnlyLibrary: { zh: "只能使用库里的素材对外宣传。", en: "Use only materials from this library." },
     partnerQrH: { zh: "我的二维码", en: "My QR code" },
     cfgAtVenueCardLabel: { zh: "机构必须绑卡才能上架（生效日）", en: "Card required to be listed (effective date)" },
-    cfgAtVenueCardNotice: { zh: "从这一天（新加坡时间零点）之后入驻的机构，没有绑卡就不会出现在目录和商城里。这一天之前入驻的属于存量：照常上架，只在门户顶部提示补绑，不会自动下架。留空＝这道门整体不生效，所有机构都按存量处理（留空不会被当成今天）。", en: "Institutions onboarded after this day (midnight Singapore time) will not appear in the directory or the shop until they add a card. Institutions onboarded before it are existing ones: they stay listed and only see a reminder in the portal; they are never delisted automatically. Blank = the requirement is off entirely and every institution is treated as existing (blank is never read as today)." },
+    cfgAtVenueCardNotice: { zh: "从这一天（新加坡时间零点）之后入驻的机构，没有绑卡就不会出现在预约服务和商城里。这一天之前入驻的属于存量：照常上架，只在门户顶部提示补绑，不会自动下架。留空＝这道门整体不生效，所有机构都按存量处理（留空不会被当成今天）。", en: "Institutions onboarded after this day (midnight Singapore time) will not appear in Book a service or the shop until they add a card. Institutions onboarded before it are existing ones: they stay listed and only see a reminder in the portal; they are never delisted automatically. Blank = the requirement is off entirely and every institution is treated as existing (blank is never read as today)." },
     cfgAtVenueCardField: { zh: "生效日期", en: "Effective from" },
     cardBindLegacyHeadline: { zh: "请补绑一张扣款卡", en: "Please add a payment card" },
-    cardBindLegacyBody: { zh: "到店付款的平台费按月结算，需要一张存档的扣款卡。您的机构目前仍照常显示在目录里，补绑之前不会有任何影响。", en: "Pay-at-venue platform fees are settled monthly and need a card on file. Your institution stays listed as usual, and nothing changes until you add one." },
-    cardBindRequiredHeadline: { zh: "绑卡后才会显示在目录里", en: "Add a card to appear in the directory" },
-    cardBindRequiredBody: { zh: "到店付款的平台费按月结算，需要一张存档的扣款卡。绑卡之前，您的机构不会出现在顾客端目录和商城里。", en: "Pay-at-venue platform fees are settled monthly and need a card on file. Until you add one, your institution will not appear in the customer directory or the shop." },
+    cardBindLegacyBody: { zh: "到店付款的平台费按月结算，需要一张存档的扣款卡。您的机构目前仍照常显示在预约服务里，补绑之前不会有任何影响。", en: "Pay-at-venue platform fees are settled monthly and need a card on file. Your institution stays listed as usual, and nothing changes until you add one." },
+    cardBindRequiredHeadline: { zh: "绑卡后才会显示在预约服务里", en: "Add a card to appear in Book a service" },
+    cardBindRequiredBody: { zh: "到店付款的平台费按月结算，需要一张存档的扣款卡。绑卡之前，您的机构不会出现在预约服务和商城里。", en: "Pay-at-venue platform fees are settled monthly and need a card on file. Until you add one, your institution will not appear in Book a service or the shop." },
     cardBindAction: { zh: "去绑卡", en: "Add card" },
     cardBindOpening: { zh: "正在打开绑卡页…", en: "Opening card setup…" },
     cardBindFailed: { zh: "绑卡页打不开，请稍后再试或联系客服。", en: "Could not open card setup. Please try again later or contact support." },
@@ -2425,7 +2511,7 @@
     cfgSkipQuotaField: { zh: "每周可跳过", en: "Skips per week" },
     cfgOcrTimeoutLabel: { zh: "体检报告 OCR 超时", en: "Report OCR timeout" },
     cfgOcrTimeoutField: { zh: "超时秒数", en: "Timeout (seconds)" },
-    cfgNearbyLabel: { zh: "机构目录附近搜索", en: "Directory nearby search" },
+    cfgNearbyLabel: { zh: "预约服务附近搜索", en: "Book a service — nearby search" },
     cfgNearbyNotice: { zh: "先按起始半径找，结果不够再逐步扩大，直到上限。", en: "Starts at the initial radius and widens until there are enough results or the cap is reached." },
     cfgNearbyNotLive: { zh: "当前无读取方，修改暂不生效。", en: "No runtime reader for this key right now; changes have no effect for the moment." },
     cfgNearbyInitial: { zh: "起始半径", en: "Initial radius" },
@@ -2817,6 +2903,7 @@
     bookingErrServiceUnavailable: { zh: "该服务项目暂时不能预约，请选择其他项目。", en: "This service is not available for booking right now. Please choose another one." },
     bookingErrInstitutionClosed: { zh: "该机构暂时不接受预约。", en: "This organization is not accepting bookings right now." },
     bookingErrPauseScheduled: { zh: "该机构已安排暂停接待，所选时间在暂停之后，请选择更早的时间。", en: "This organization has scheduled a pause in service, and the selected time falls after it. Please choose an earlier time." },
+    bookingErrSignupIncomplete: { zh: "请先在 SFK Wellness App 里完成注册（同意隐私条款），再来预约。", en: "Please finish signing up in the SFK Wellness app (accept the privacy terms) before booking." },
     bookingErrDisclosureRequired: { zh: "请先阅读并确认信息共享说明，再提交预约。", en: "Please read and confirm the information-sharing notice before submitting the booking." },
     bookingErrPhoneInvalid: { zh: "手机号格式不正确，请检查后重试。", en: "The phone number format is not valid. Please check it and try again." },
     bookingErrPageStale: { zh: "页面已更新，请刷新页面后重新提交。", en: "This page has been updated. Please refresh the page and submit again." },
@@ -2867,19 +2954,19 @@
     trialResetSubmit: { zh: "提出重置", en: "Propose reset" },
     pauseLoadFailed: { zh: "读取暂停状态失败：", en: "Could not load pause status: " },
     pauseScheduledHeadline: { zh: "已申请暂停订阅", en: "Subscription pause requested" },
-    pauseScheduledNote: { zh: "订阅将在 {end} 结束、之后进入暂停。你的机构已从目录下架；{end} 之后的时间不再接新预约，之前已有的预约照常履约。{end} 之前可以撤回。", en: "Your subscription ends on {end} and is paused after that. Your organization has been removed from the directory; no new bookings can be made for times after {end}, and existing bookings before then go ahead as normal. You can withdraw before {end}." },
+    pauseScheduledNote: { zh: "订阅将在 {end} 结束、之后进入暂停。你的机构已从预约服务下架；{end} 之后的时间不再接新预约，之前已有的预约照常履约。{end} 之前可以撤回。", en: "Your subscription ends on {end} and is paused after that. Your organization has been removed from Book a service; no new bookings can be made for times after {end}, and existing bookings before then go ahead as normal. You can withdraw before {end}." },
     pauseWithdraw: { zh: "撤回暂停", en: "Withdraw pause" },
     pausePausedHeadline: { zh: "订阅暂停中", en: "Subscription paused" },
-    pausePausedNote: { zh: "自 {since} 起暂停：不扣费、不在目录中显示、后台只能查看。资料与 Token 账本都保留。", en: "Paused since {since}: no charges, not listed in the directory, and the dashboard is view-only. Your data and token ledger are kept." },
+    pausePausedNote: { zh: "自 {since} 起暂停：不扣费、不在预约服务中显示、后台只能查看。资料与 Token 账本都保留。", en: "Paused since {since}: no charges, not listed in Book a service, and the dashboard is view-only. Your data and token ledger are kept." },
     pauseDeregisterAt: { zh: "如未恢复，将于 {at} 转为已注销。", en: "If not resumed, the organization will be closed on {at}." },
     pauseNoDeadline: { zh: "目前没有暂停期限。", en: "There is currently no limit on how long the pause can last." },
     pauseResumeHint: { zh: "要恢复，在下方重新开通即可：按新订阅计价，体验价资格按公司判断，用过的按正价。", en: "To resume, subscribe again below. It is billed as a new subscription; intro-price eligibility is checked per company, and a company that has used it pays the full price." },
     pauseIntroSummary: { zh: "暂停订阅", en: "Pause subscription" },
-    pauseIntro: { zh: "暂停后本期结束时不再续费。申请当刻起你的机构从目录下架，本期结束之后的时间不再接新预约；本期内的预约照常履约。本期结束前可以撤回。暂停期间资料与 Token 账本都保留，后台只能查看。要彻底退出请提交客服工单。", en: "After pausing, your subscription will not renew at the end of the current period. From the moment you apply, your organization is removed from the directory and no new bookings can be made for times after this period; bookings within this period go ahead as normal. You can withdraw before the period ends. While paused your data and token ledger are kept and the dashboard is view-only. To leave for good, submit a support ticket." },
+    pauseIntro: { zh: "暂停后本期结束时不再续费。申请当刻起你的机构从预约服务下架，本期结束之后的时间不再接新预约；本期内的预约照常履约。本期结束前可以撤回。暂停期间资料与 Token 账本都保留，后台只能查看。要彻底退出请提交客服工单。", en: "After pausing, your subscription will not renew at the end of the current period. From the moment you apply, your organization is removed from Book a service and no new bookings can be made for times after this period; bookings within this period go ahead as normal. You can withdraw before the period ends. While paused your data and token ledger are kept and the dashboard is view-only. To leave for good, submit a support ticket." },
     pauseTrialForfeit: { zh: "如果你正在体验价期内，暂停后剩余的体验价优惠作废。", en: "If you are in the intro-price period, the remaining intro-price discount is forfeited when you pause." },
     pauseBlockedFuture: { zh: "还有 {n} 个未完成的未来预约，处理完才能暂停。", en: "You still have {n} upcoming bookings; settle them before pausing." },
     pauseRequest: { zh: "申请暂停", en: "Request pause" },
-    pauseConfirm: { zh: "确认暂停？订阅将在 {end} 结束、不再续费；你的机构会立刻从目录下架。如在体验价期内，剩余优惠作废。", en: "Confirm pause? Your subscription will end on {end} and will not renew; your organization will be removed from the directory right away. If you are in the intro-price period, the remaining discount is forfeited." },
+    pauseConfirm: { zh: "确认暂停？订阅将在 {end} 结束、不再续费；你的机构会立刻从预约服务下架。如在体验价期内，剩余优惠作废。", en: "Confirm pause? Your subscription will end on {end} and will not renew; your organization will be removed from Book a service right away. If you are in the intro-price period, the remaining discount is forfeited." },
     pauseFailed: { zh: "操作失败：", en: "Something went wrong: " },
     pauseErrTrial: { zh: "体验价期内暂不能暂停。", en: "Pausing is not available during the intro-price period." },
     pauseErrNotLive: { zh: "当前没有生效中的订阅，无需暂停。", en: "You have no active subscription to pause." },
@@ -2968,8 +3055,8 @@
     aboutProofOrgLabel: { zh: "对机构：三条真实跑通的运营能力", en: "For organizations: three capabilities that work in production" },
     aboutProofSlotTitle: { zh: "原子级防重复预约", en: "Double-booking prevention at the database level" },
     aboutProofSlotBody: { zh: "数据库层面用排它约束拒绝同一技师同一时段的重复预约。", en: "An exclusion constraint in the database rejects a second booking for the same practitioner at the same time." },
-    aboutProofHubTitle: { zh: "机构目录", en: "Business directory" },
-    aboutProofHubBody: { zh: "顾客可在平台目录里按距离找到你。", en: "Customers can find you in the platform directory, sorted by distance." },
+    aboutProofHubTitle: { zh: "预约服务", en: "Book a service" },
+    aboutProofHubBody: { zh: "顾客可在预约服务里按距离找到你。", en: "Customers can find you in Book a service, sorted by distance." },
     aboutProofModeTitle: { zh: "灵活确认模式", en: "Flexible confirmation" },
     aboutProofModeBody: { zh: "自动确认或人工审核，机构自己决定要不要在预约落地前多一道人工把关。", en: "Confirm automatically or review manually — you decide whether a person checks each booking before it is final." },
     aboutStatSyncLabel: { zh: "健康数据双端同步", en: "Health data synced on both platforms" },
@@ -3011,13 +3098,13 @@
     cfgErrMultiline: { zh: "只能填一行，不能换行", en: "One line only, no line breaks" },
     bkdiscTitle: { zh: "确认给机构的信息", en: "Confirm what you share" },
     bkdiscIntro: { zh: "请确认交给这家机构的信息，只用于这一次预约：", en: "Please confirm what you share with this business. It is used for this booking only:" },
-    bkdiscRequiredTitle: { zh: "必需（没有这些，机构无法接待你）", en: "Required (the business cannot serve you without these)" },
+    bkdiscRequiredTitle: { zh: "必需：机构接待你要用", en: "Required: the business needs this to serve you" },
     bkdiscOptionalTitle: { zh: "可选（默认不勾选）", en: "Optional (unchecked by default)" },
     bkdiscHealthTitle: { zh: "健康档案（适用于看医生等，默认不勾选）", en: "Health profile (e.g. for medical visits, unchecked by default)" },
     bkdiscName: { zh: "称呼", en: "Name" },
     bkdiscPhone: { zh: "手机号", en: "Mobile" },
     bkdiscDetail: { zh: "预约详情（服务、时间、金额）", en: "Booking details (service, time, amount)" },
-    bkdiscLocked: { zh: "必选，不可取消", en: "Required" },
+    bkdiscOpeningPay: { zh: "正在打开付款页…", en: "Opening the payment page…" },
     bkdiscEmail: { zh: "邮箱", en: "Email" },
     bkdiscGender: { zh: "性别", en: "Gender" },
     bkdiscAgeRange: { zh: "年龄段", en: "Age range" },
@@ -3110,7 +3197,7 @@
     adminAlertBatchConfirm: { zh: "确认这一类", en: "Confirm this type" },
     adminAlertBatchDone: { zh: "已确认 {n} 条。", en: "{n} confirmed." },
     adminAlertBatchMismatch: { zh: "条数已变化（期间有新告警或别人已确认），请刷新后重新核对条数。", en: "The count has changed (new alerts or someone else confirmed some); refresh and re-check the count." },
-    navMyQr: { zh: "我的二维码", en: "My QR code" },
+    navMyQr: { zh: "邀约客户", en: "Invite customers" },
     qrHeading: { zh: "我的二维码", en: "My QR code" },
     qrSampleTag: { zh: "样张", en: "Sample" },
     qrDownloadPng: { zh: "下载 PNG", en: "Download PNG" },
@@ -3181,6 +3268,7 @@
     agentPropChanged: { zh: "这项设置在建议提出之后已经被改过，为避免覆盖，这次没有修改。", en: "This setting changed after the suggestion was made, so nothing was changed to avoid overwriting it." },
     agentPropFailed: { zh: "没有改成功（{err}），设置没有变化。", en: "The change did not go through ({err}). Nothing was changed." },
     agentPropUnavailable: { zh: "暂时无法确认或撤销（{err}）。", en: "Can't confirm or undo right now ({err})." },
+    agentPropRetry: { zh: "暂时无法确认或撤销，请稍后再试。", en: "Can't confirm or undo right now. Please try again later." },
     agentPropClosed: { zh: "休息", en: "Closed" },
     agentPropNotSet: { zh: "未设置", en: "Not set" },
     agentPropModeAuto: { zh: "自动确认", en: "Confirm automatically" },
@@ -3707,8 +3795,11 @@
     claimPageOfferSummary: { zh: "{institution} · {amount} · 领取截止 {end}", en: "{institution} · {amount} · claim by {end}" },
     claimPageLoginToClaim: { zh: "登录后领取", en: "Log in to claim" },
     claimPageButton: { zh: "领取", en: "Claim" },
-    claimPageSuccess: { zh: "已进入 {institution} 的机构奖励点数", en: "Added to your Institution reward points at {institution}" },
-    claimPageExpiryNotice: { zh: "领取后 {months} 个月未使用将过期", en: "Expires if unused for {months} months after claiming" },
+    claimPageSuccess: { zh: "已存入 {institution} 的机构奖励点数，在 App「我的钱包」里能看到。在这家店在线付款时自动可选。", en: "Added to your institution reward points at {institution}. You can see them in My Wallet in the app. Available when you pay this shop online." },
+    claimDoneTitle: { zh: "已领到 ✓", en: "Claimed ✓" },
+    claimNextBook: { zh: "现在就去预约", en: "Book now" },
+    claimNextBrowse: { zh: "先逛逛", en: "Keep browsing" },
+    claimPageExpiryNotice: { zh: "领取后 {months} 个月未使用将过期。", en: "Expires if unused for {months} months after claiming." },
     claimPageAvailabilityAvailable: { zh: "可领取", en: "Available" },
     claimPageAvailabilityNotStarted: { zh: "尚未开始领取", en: "Not started yet" },
     claimPageAvailabilitySoldOut: { zh: "已领完", en: "All claimed" },
@@ -3919,7 +4010,8 @@
     csAdminCloseConversation: { zh: "关闭会话", en: "Close conversation" },
     csAdminEmpty: { zh: "暂无待处理会话", en: "No conversations to handle" },
     csAdminStaleState: { zh: "该会话刚被处理，请刷新", en: "This conversation was just handled. Refresh." },
-    csAdminDualChannelNote: { zh: "本页只含 App 内会话；其他客户支持请通过邮件 help@sfkey.com 处理。", en: "This page shows in-app conversations only. Other customer support is handled by email at help@sfkey.com." },
+    csAdminDualChannelNote: { zh: "本页只含 App 内会话；其他客户支持请通过邮件 {address} 处理。", en: "This page shows in-app conversations only. Other customer support is handled by email at {address}." },
+    csAdminDualChannelNoteNoAddr: { zh: "本页只含 App 内会话；其他客户支持请通过对外客服邮箱处理（该地址暂时读不到，请到「平台配置」确认已设定）。", en: "This page shows in-app conversations only. Other customer support is handled by email at the customer-facing support address (not available right now)." },
     csAdminErrorLoad: { zh: "加载失败，请重试", en: "Failed to load. Retry." },
     csAdminDetailShowsPii: { zh: "详情含用户信息，查看会被记录", en: "Details include user info. Views are logged." },
     csAdminStatusOpen: { zh: "处理中", en: "Processing" },
@@ -4188,21 +4280,21 @@
     obChkG_card: { zh: "绑卡", en: "Add a card" },
     obChkG_subscription: { zh: "订阅", en: "Subscription" },
     obChkG_payout: { zh: "收款开通", en: "Payout setup" },
-    obChkG_public_page: { zh: "上架", en: "Listed in the directory" },
+    obChkG_public_page: { zh: "上架", en: "Listed in Book a service" },
     obChkR_pending_review: { zh: "已提交，等待平台审核。", en: "Submitted. Waiting for the platform review." },
-    obChkR_rejected: { zh: "审核未通过，驳回原因见页面上方。需要更正或有疑问，请到「技术支持工单」提交。", en: "The review was not approved; the reason is shown at the top of the page. To correct details or ask about it, submit a ticket under \"Support\"." },
+    obChkR_rejected: { zh: "审核未通过，驳回原因见页面上方。需要更正或有疑问，请到「帮助与工单」提交。", en: "The review was not approved; the reason is shown at the top of the page. To correct details or ask about it, submit a ticket under \"Help & tickets\"." },
     obChkR_missing_fields: { zh: "还缺：{fields}。", en: "Missing: {fields}." },
     obChkR_no_services: { zh: "还没有服务项目，顾客无法预约。请先添加服务项目。", en: "No services yet, so customers cannot book. Add a service first." },
     obChkR_services_not_active: { zh: "服务项目都已下架，请上架至少一项。", en: "All services are unlisted. List at least one." },
     obChkR_no_active_staff: { zh: "还没有在用的{staffTitle}。请添加或启用。", en: "No active staff yet. Add or enable one." },
     obChkR_no_open_hours: { zh: "还没有设置营业日。请在「营业时间」里设置至少一天的开始和结束时间。", en: "No opening days set. Set the start and end time for at least one day under \"Hours\"." },
-    obChkR_card_not_set_up: { zh: "还没有绑定扣款卡。新入驻的机构绑卡后才会显示在顾客端目录里。", en: "No payment card yet. A newly onboarded organization appears in the customer directory only after a card is added." },
-    obChkR_no_active_subscription: { zh: "还没有生效中的订阅。开通收款账户和显示在顾客端目录里，都需要先有生效中的订阅。", en: "No active subscription yet. An active subscription is needed to open the payout account and to appear in the customer directory." },
+    obChkR_card_not_set_up: { zh: "还没有绑定扣款卡。新入驻的机构绑卡后才会显示在预约服务里。", en: "No payment card yet. A newly onboarded organization appears in Book a service only after a card is added." },
+    obChkR_no_active_subscription: { zh: "还没有生效中的订阅。开通收款账户和显示在预约服务里，都需要先有生效中的订阅。", en: "No active subscription yet. An active subscription is needed to open the payout account and to appear in Book a service." },
     obChkR_payout_not_started: { zh: "还没有开通收款账户。开通前需要先有生效中的订阅。", en: "The payout account is not set up yet. An active subscription is required first." },
     obChkR_payout_under_review: { zh: "Stripe 正在审核收款账户资料，这一步无需操作。Stripe 审核由 Stripe 独立完成，所需时间由其决定；审核期间可以继续完善资料、服务和营业时间。", en: "Stripe is reviewing the payout account details; no action is needed. Stripe reviews the account on its own and decides how long it takes. You can keep completing your profile, services and hours in the meantime." },
     obChkR_payout_restricted: { zh: "Stripe 暂时限制了收款或提现，通常是缺材料。点「去做」前往「收款账户」，再点「去 Stripe 补齐材料」。", en: "Stripe has temporarily limited payments or payouts, usually because documents are missing. Click \"Go\" to open \"Payout\", then \"Complete documents on Stripe\"." },
-    obChkR_not_listed: { zh: "机构要显示在顾客端目录，需要同时满足：审核已通过、订阅生效中、没有申请暂停订阅；新入驻的机构还需要绑卡。", en: "To appear in the customer directory, all of these must hold: the review is approved, the subscription is active and no subscription pause has been requested; a newly onboarded organization also needs a card." },
-    obChkR_unknown: { zh: "状态待核实，请刷新页面；仍然如此请到「技术支持工单」提交。", en: "Status unavailable. Refresh the page; if it persists, submit a ticket under \"Support\"." },
+    obChkR_not_listed: { zh: "机构要显示在预约服务，需要同时满足：审核已通过、订阅生效中、没有申请暂停订阅；新入驻的机构还需要绑卡。", en: "To appear in Book a service, all of these must hold: the review is approved, the subscription is active and no subscription pause has been requested; a newly onboarded organization also needs a card." },
+    obChkR_unknown: { zh: "状态待核实，请刷新页面；仍然如此请到「帮助与工单」提交。", en: "Status unavailable. Refresh the page; if it persists, submit a ticket under \"Help & tickets\"." },
     obChkUpdatedAt: { zh: "最近更新 {time}", en: "last updated {time}" },
     obChkListSep: { zh: "、", en: ", " },
     obChkHello: { zh: "入驻进度 {done}／{total}，下一步：{next}。", en: "Onboarding progress {done}/{total}. Next: {next}." },
@@ -4298,7 +4390,7 @@
     pkgOrgErrValidity: { zh: "有效期需要是大于 0 的整数天数。", en: "The validity must be a whole number of days above 0." },
     pkgOrgErrServices: { zh: "请至少选一项适用服务。", en: "Select at least one applicable service." },
     pkgOrgErrServiceNotFound: { zh: "所选服务不存在或不属于本机构。", en: "A selected service does not exist or does not belong to this organization." },
-    pkgOrgErrSubscription: { zh: "新建或修改在售套餐需要一份生效中的订阅——请到「订阅与账单」确认后再试。", en: "Creating or editing packages that are on sale needs an active subscription — please check Subscription & billing and try again." },
+    pkgOrgErrSubscription: { zh: "新建或修改在售套餐需要一份生效中的订阅——请到「订阅」确认后再试。", en: "Creating or editing packages that are on sale needs an active subscription — please check Subscription and try again." },
     pkgOrgErrCurrency: { zh: "无法确定本机构的结账币种，请联系平台。", en: "The checkout currency of this organization cannot be determined. Please contact the platform." },
     pkgOrgHoldersHeading: { zh: "持卡与核销记录", en: "Cardholders and redemption records" },
     pkgOrgHoldersEmpty: { zh: "还没有持卡记录。", en: "No cards have been issued yet." },
@@ -4386,6 +4478,29 @@
     cfgClsRateField: { zh: "每分钟最多发送", en: "Maximum per minute" },
     cfgClsRateNotice: { zh: "机构取消班次后，系统给每位已报名的顾客发一封通知邮件；这里设定每分钟最多发出多少封，超出的排队等下一分钟。留空表示未设定：通知排队但不发送，并在告警列表里留一条未配置提示，通知不会丢。", en: "After an organization cancels a session, the system sends one notification email to each registered customer; this sets how many can be sent per minute, the rest wait for the next minute. Blank means not set: notifications are queued but not sent and a not-configured notice is left in the alert list; nothing is lost." },
     cfgClsNoteLenLabel: { zh: "团课 · 到场上课收费说明长度上限", en: "Group classes · maximum length of the walk-in fee note" },
+    instImgTitle: { zh: "机构图片", en: "Institution images" },
+    instImgNotice: { zh: "下架须填理由；下架后公开地址即失效，恢复后重新公开。", en: "A reason is required to take an image down. The public link stops working until it is restored." },
+    instImgSearchPh: { zh: "机构名称或编号", en: "Institution name or ID" },
+    instImgSearch: { zh: "查找", en: "Search" },
+    instImgKindLogo: { zh: "Logo", en: "Logo" },
+    instImgKindGallery: { zh: "门店照片", en: "Store photo" },
+    instImgStatusActive: { zh: "公开中", en: "Public" },
+    instImgStatusRemoved: { zh: "已下架", en: "Taken down" },
+    instImgRemove: { zh: "下架", en: "Take down" },
+    instImgRestore: { zh: "恢复", en: "Restore" },
+    instImgStateChanged: { zh: "状态已变化，请重新查找", en: "The status has changed. Search again." },
+    instImgLogoAlreadySet: { zh: "该机构已有新 Logo，无法恢复旧的", en: "This institution already has a newer logo" },
+    cfgImgGalleryLabel: { zh: "门店照片张数（按订阅档）", en: "Store photos allowed (by plan)" },
+    cfgImgBytesLabel: { zh: "机构图片单张上限", en: "Max size per institution image" },
+    cfgImgEdgeLabel: { zh: "上传前压缩的长边", en: "Longest side after compression" },
+    cfgImgNotice: { zh: "留空＝未设定：未设定张数或单张上限时机构不能上传。", en: "Blank means not set: without a photo count or size limit, institutions cannot upload." },
+    cfgImgTierBasic: { zh: "基础档张数", en: "Basic plan" },
+    cfgImgTierPro: { zh: "专业档张数", en: "Pro plan" },
+    cfgImgTierEnterprise: { zh: "定制版张数", en: "Custom plan" },
+    cfgImgBytesField: { zh: "单张上限", en: "Per-file limit" },
+    cfgImgEdgeField: { zh: "长边像素", en: "Longest side" },
+    cfgImgUnitBytes: { zh: "字节", en: "bytes" },
+    cfgImgUnitPx: { zh: "像素", en: "px" },
     cfgClsNoteLenField: { zh: "字数上限", en: "Maximum characters" },
     cfgClsNoteLenNotice: { zh: "「课堂·到场上课」的服务可以填一段收费说明（仅作展示，系统不收款、不占位），说明的字数不得超过这里设定的数。留空表示未设定：机构不能填收费说明，页面会提示未配置。", en: "A service in “Class · walk-in” mode can carry a fee note (display only; the system does not charge or reserve seats); the note cannot be longer than the number set here. Blank means not set: organizations cannot fill in a fee note and the page shows a not-configured message." },
     cfgClsUnitSeats: { zh: "个名额", en: "seats" },
@@ -4453,7 +4568,7 @@
     clsOrgErrParams: { zh: "填写的内容不完整或格式不对，请检查后重试。", en: "Something is missing or in the wrong format — please check and try again." },
     clsOrgErrRuleGone: { zh: "找不到这条周期规则，请刷新页面后重试。", en: "The recurring rule cannot be found — please refresh the page and try again." },
     clsOrgErrRuleEnded: { zh: "这条周期规则已经结束，不能再修改。", en: "This recurring rule has ended and can no longer be changed." },
-    clsOrgErrSubscription: { zh: "新建或修改班次、周期规则需要一份生效中的订阅——请到「订阅与账单」确认后再试。", en: "Creating or editing sessions and recurring rules needs an active subscription — please check Subscription & billing and try again." },
+    clsOrgErrSubscription: { zh: "新建或修改班次、周期规则需要一份生效中的订阅——请到「订阅」确认后再试。", en: "Creating or editing sessions and recurring rules needs an active subscription — please check Subscription and try again." },
     clsOrgCancelHeading: { zh: "取消这个班次", en: "Cancel this session" },
     clsOrgCancelNote: { zh: "取消后，已报名的全部预约会自动取消，并给顾客发通知邮件。预授权还没扣款的会释放；使用套餐次卡的会退回次数；顾客的款项已经扣下的付款，当前须在预约列表里对该预约手动退款。请确保本机构的 Stripe 账户余额充足，以便退款。", en: "After cancelling, every registration for this session is cancelled automatically and the customers are notified by email. Pre-authorisations that have not been charged are released; sessions on a package card are returned; payments that have already been charged currently have to be refunded manually, booking by booking, in the bookings list. Please make sure the Stripe balance of this organization is sufficient for refunds." },
     clsOrgCancelReason: { zh: "取消原因（必填）", en: "Reason for cancelling (required)" },
@@ -4901,11 +5016,11 @@
     cfgWsUnsetState: { zh: "未设定：所有地区的首页入口都维持商城页，并给运营发告警", en: "Not set: every region keeps the shop page and operations is alerted" },
     cfgWsColRegion: { zh: "地区（两位大写字母）", en: "Region (two capital letters)" },
     cfgWsColTarget: { zh: "入口去向", en: "Entry destination" },
-    cfgWsColUrl: { zh: "目录页地址", en: "Directory page address" },
-    cfgWsOptDiscover: { zh: "机构目录（该地区至少有 1 家真实机构时才生效，否则自动回到商城）", en: "Directory (only when the region has at least 1 real institution; otherwise falls back to the shop)" },
+    cfgWsColUrl: { zh: "预约服务页地址", en: "Book a service page address" },
+    cfgWsOptDiscover: { zh: "预约服务（该地区至少有 1 家真实机构时才生效，否则自动回到商城）", en: "Book a service (only when the region has at least 1 real institution; otherwise falls back to the shop)" },
     cfgWsOptShop: { zh: "商城页（地址可空，空＝沿用 App 现有商城地址）", en: "Shop page (address may be empty = keep the App’s current shop address)" },
     cfgWsOptDisabled: { zh: "不显示入口", en: "Hide the entry" },
-    cfgWsHint: { zh: "地区只能填两位大写字母（如 SG）；去向选「机构目录」时必须填目录页地址；地址（填了就检查）须以 https:// 开头；同一地区只能有一行。", en: "Region is two capital letters (e.g. SG); “Directory” requires a directory page address; any address given must start with https://; each region can appear once." },
+    cfgWsHint: { zh: "地区只能填两位大写字母（如 SG）；去向选「预约服务」时必须填预约服务页地址；地址（填了就检查）须以 https:// 开头；同一地区只能有一行。", en: "Region is two capital letters (e.g. SG); “Book a service” requires its page address; any address given must start with https://; each region can appear once." },
     cfgMlLabel: { zh: "机构负责人邮件的国家默认语言", en: "Default email language by country (institution owners)" },
     cfgMlNotice: { zh: "只在负责人自己没有选中文或英文作界面语言时才用：按机构所在国家决定系统邮件发中文还是英文。负责人自己选了的，以本人为准。某个国家没填，该国家的机构收英文。", en: "Used only when the owner has not picked Chinese or English as their interface language: decides, by the institution's country, whether system emails go out in Chinese or English. An owner's own choice always wins. A country left out gets English." },
     cfgMlField: { zh: "各国家的默认语言", en: "Default language per country" },
@@ -4966,6 +5081,28 @@
     rsErr_NOT_REJECTED: { zh: "这家机构当前不是被驳回状态。", en: "This organization is not in the rejected state." },
     rsErr_CONTACT_INCOMPLETE: { zh: "联系人、电话、邮箱和地址都需要填写。", en: "Contact name, phone, email and address are all required." },
     rsErr_NAME_CANNOT_BE_EMPTY: { zh: "机构名称不能为空。", en: "The organization name cannot be empty." },
+    rsErr_LOGO_URL_MUST_BE_UPLOADED: { zh: "Logo 现在只能上传，不能填写外部链接。请保留原链接或清空这一项。本次资料没有保存。", en: "A logo can no longer be set by link. Keep the current link or clear the field. Nothing was saved." },
+    imgHeading: { zh: "Logo 与门店照片", en: "Logo and store photos" },
+    imgIntro: { zh: "照片会公开显示在找店页面和店铺页面。请勿上传包含顾客或员工清晰面部、证件或健康信息的照片。", en: "Photos are shown publicly in the directory and on the store page. Do not upload photos that clearly show customers’ or staff faces, documents or health information." },
+    imgGalleryHeading: { zh: "门店照片", en: "Store photos" },
+    imgNoLogo: { zh: "还没有 Logo", en: "No logo yet" },
+    imgGalleryEmpty: { zh: "还没有门店照片", en: "No store photos yet" },
+    imgChooseLogo: { zh: "选择 Logo 图片上传 ", en: "Choose a logo image " },
+    imgChoosePhoto: { zh: "选择门店照片上传 ", en: "Choose a store photo " },
+    imgRemove: { zh: "删除", en: "Remove" },
+    imgRemoveConfirm: { zh: "删除后对外页面不再显示这张图片。确定删除？", en: "The image will no longer be shown publicly. Remove it?" },
+    imgStepPrepare: { zh: "正在处理图片…", en: "Preparing the image…" },
+    imgStepUpload: { zh: "正在上传…", en: "Uploading…" },
+    imgStepCheck: { zh: "正在核对图片…", en: "Checking the image…" },
+    imgDone: { zh: "图片已上传", en: "Image uploaded" },
+    imgLoadFailed: { zh: "图片区暂时打不开，请稍后刷新页面。", en: "The image section is unavailable right now. Please refresh the page later." },
+    imgNotOpen: { zh: "图片上传暂未开放。", en: "Image upload is not open yet." },
+    imgErrTooLarge: { zh: "图片太大，请换一张小一些的。", en: "The image is too large. Please choose a smaller one." },
+    imgErrNotImage: { zh: "这个文件不是可用的图片（支持 JPG、PNG、WebP）。", en: "This file is not a usable image (JPG, PNG or WebP)." },
+    imgErrGps: { zh: "图片带有拍摄位置信息，未上传。请换一张图片。", en: "The image carries location data and was not uploaded. Please choose another one." },
+    imgErrFull: { zh: "门店照片已达上限，删除一张后才能再传。", en: "The store photo limit is reached. Remove one before adding another." },
+    imgErrOther: { zh: "没有成功，请稍后再试。", en: "That did not work. Please try again later." },
+    imgRemovedByPlatform: { zh: "有一张图片已被平台下架，理由：{reason}", en: "An image was taken down by the platform. Reason: {reason}" },
     rsErr_OTHER: { zh: "提交没有成功，请稍后再试或通过工单联系我们。", en: "The submission did not go through. Please try again later or contact us through a support ticket." },
     cfgMatrixGroup: { zh: "M · 场景佣金矩阵", en: "M · Scene commission matrix" },
     cfgCouponCommLabel: { zh: "用券订单佣金率（平台顾客用机构本地券）", en: "Coupon-order commission (platform customer, local voucher)" },
@@ -5135,7 +5272,7 @@
     wcLk_param_key: { zh: "参数名", en: "Parameter name" },
     wcLc_wallet: { zh: "钱包", en: "Wallet" },
     wcLc_offers: { zh: "折扣", en: "Discounts" },
-    wcLc_directory: { zh: "名录", en: "Directory" },
+    wcLc_directory: { zh: "预约服务", en: "Book a service" },
     wcLc_mall: { zh: "商城", en: "Mall" },
     wcLc_help: { zh: "帮助", en: "Help" },
     wcLc_legal: { zh: "法务", en: "Legal" },
@@ -5674,6 +5811,12 @@
     cfgMallElTierModeAll: { zh: "不限档位（所有人可用，含体验版）", en: "No tier restriction (everyone, trial included)" },
     cfgMallElTierModeListed: { zh: "仅所列档位", en: "Only the listed tiers" },
     cfgMallElTierConfirmAll: { zh: "你将把可使用档位设为“不限档位”：所有会员档位（含体验版）都可使用商城点数折扣。这会让更多订单少付钱。确认提交？", en: "You are setting 'No tier restriction': every membership tier, trial included, may use the mall points discount. More orders will pay less. Submit?" },
+    cfgMemberPriceWriterLabel: { zh: "会员价自动核对·写商城开关", en: "Member price check · write to store" },
+    cfgMemberPriceWriterNotice: { zh: "系统每 15 分钟核对结账折扣、网页栏位、后台比例三处是否一致。打开后：一致则网页显示会员价，不一致则自动停显并告警。只在生产环境打开。", en: "Every 15 minutes the system checks that the checkout discount, the store fields and the back-office percentages match. When on: the web shows the member price only while they match, and hides it and raises an alert when they do not. Turn on in production only." },
+    cfgB3UnsetMemberPriceWriter: { zh: "未设定（只核对、只记录，不写商城）", en: "Not set (check and record only, nothing written to the store)" },
+    cfgB3MemberPriceWriterOn: { zh: "开（按核对结果写商城）", en: "On (writes the result to the store)" },
+    cfgB3MemberPriceWriterOff: { zh: "关（只核对、只记录）", en: "Off (check and record only)" },
+    cfgMemberPriceWriterConfirmOn: { zh: "打开后，核对结果会直接决定网页是否显示会员价。请确认这是生产环境，且最近一次核对记录是「一致」。", en: "Once on, the check result decides whether the web shows the member price. Confirm this is production and the latest check record says consistent." },
     cfgMallEnLabel: { zh: "商城点数折扣·总开关", en: "Mall points discount · master switch" },
     cfgMallEnField: { zh: "总开关", en: "Master switch" },
     cfgMallEnNotice: { zh: "决定商城是否让会员用点数折扣。可用的点数有两种：商城专属点数（顾客侧叫「商城奖励点数」）与平台奖励点数；「商城专属点数 · 结账时先用」为开时先用商城专属点数、不够再用平台奖励点数。只有选「开」才开启；「未设定」和「关」都是关闭。开启前请先核对：注册防刷收口（TD-548）已完成、其余八项设置都已填好、生产里确有可花的点数。运营提出，财务核准后生效。", en: "Decides whether the mall lets members use points as a discount. Two kinds of points can be used: mall-scoped points (shown to customers as 'Shop reward points') and Platform reward points; when 'Mall-scoped points · use first at checkout' is On, mall-scoped points are used first, then Platform reward points. Only 'On' turns it on; both 'Not set' and 'Off' mean off. Before turning it on, check: sign-up abuse protection (TD-548) is done, the other eight settings are filled in, and production really has points to spend. Proposed by operations and approved by finance before it takes effect." },
@@ -5766,7 +5909,7 @@
     cfgInstPointsShopNotWired: { zh: "未接入：平台奖励点数商城采购折扣还没有上线，这个开关现在改了也不会有任何效果；随机构钱包后续阶段接入后再开放编辑。", en: "Not connected: the Platform reward points shop discount is not live yet, so changing this switch has no effect. It becomes editable when the feature is connected in a later wallet phase." },
     cfgSearchLabel: { zh: "搜索配置", en: "Search settings" },
     cfgSearchPh: { zh: "按键名、中文名或说明搜索", en: "Search by key, name or description" },
-    cfgSearchEmpty: { zh: "没有匹配的配置项。", en: "No matching settings." },
+    cfgSearchEmpty: { zh: "没有匹配「{q}」的配置项。", en: "No settings match \"{q}\"." },
     cfgSearchClear: { zh: "清除搜索", en: "Clear search" },
     cfgSearchCount: { zh: "{n}／{m} 项", en: "{n} of {m}" },
     cfgContactDomLabel: { zh: "联系地址允许的邮箱域名（合规档）", en: "Allowed email domains for contact addresses (compliance tier)" },
@@ -5908,6 +6051,18 @@
     cfgXlLabel: { zh: "删号确认框补充句", en: "Account-deletion dialog extra lines" },
     cfgXlNotice: { zh: "App 删号确认框里，在自带说明之后追加的句子，最多 3 条。每条选「何时显示」，并填中英两句（各最多 200，按 UTF-16 单元计，无换行，必须成对）。选「顾客有商城奖励点数时」的，句中 {n} 会替换为该顾客的商城奖励点数合计。不填任何一条＝不下发，App 用自带说明。超长或缺一种语言整项不保存，不会截断。请勿写健康信息、金额承诺、免责声明。", en: "Sentences added after the built-in text in the app's account-deletion dialog, up to 3. For each, choose when it shows and fill both a Chinese and an English sentence (each up to 200, counted in UTF-16 units, no line breaks, must be a pair). For the \"customer has Shop reward points\" option, {n} in the sentence is replaced by that customer's Shop reward points total. No line = nothing is sent and the app uses its own text. Over-long text or a missing language means the item is not saved; nothing is cut. Do not write health information, money promises or disclaimers." },
     cfgXlConfirm: { zh: "正在提交删号确认框的补充句。提交后 App 立即显示。确定提交？", en: "You are submitting extra lines for the account-deletion dialog. The app shows them immediately. Confirm?" },
+    cfgDprLabel: { zh: "账号与安全 · 删号预览频控", en: "Account & security · Account-deletion preview rate limit" },
+    cfgDprNotice: { zh: "同一账号在「时间窗」内最多可打开几次删号预览，超过后 App 提示「操作太频繁，请稍后再试」。只限预览，不限真正删除账号（应用商店规定删号不能被挡）。两项都填才生效；留空＝未设定＝不限次数，系统会每天提醒一次。", en: "How many times one account may open the account-deletion preview within the time window; beyond that the app says \"Too many attempts. Please try again later.\" Only the preview is limited, never the actual deletion (app stores require that deletion cannot be blocked). Both values are needed; blank = not set = no limit, and the system reminds you daily." },
+    cfgPmrLabel: { zh: "付款方式列表查询频控", en: "Payment method list · rate limit" },
+    cfgPmrNotice: { zh: "付款方式列表与金额预览各自按此上限（按登录账号分别计数）。留空＝未设定（不是 0）：未设定时不限，系统会提醒设定。两项要一起填，或一起留空。超出后确认页暂时不列付款方式，顾客仍可在付款页选；付款本身不受影响。", en: "The payment-method list and the amount preview are each limited to this number, counted separately per signed-in account. Empty = not set (not 0): when not set there is no limit and an alert is raised. Fill both fields or leave both empty. Over the limit the confirm page does not list payment methods for a while; the customer can still choose on the payment page, and paying is not affected." },
+    cfgPmrWindowField: { zh: "时间窗口长度", en: "Window length" },
+    cfgErrPmrPair: { zh: "频控两项要一起填，或一起留空", en: "Fill both rate-limit fields or leave both empty" },
+    cfgPmrMaxField: { zh: "同一账号在一个时间窗口内最多查几次", en: "Maximum reads per account within one window" },
+    cfgPmrConfirm: { zh: "确认修改付款方式列表的查询频控？", en: "Change the rate limit for the payment method list?" },
+    cfgDprConfirm: { zh: "正在提交删号预览频控。提交后立即生效。确定提交？", en: "You are submitting the account-deletion preview rate limit. It takes effect immediately. Submit?" },
+    cfgDprMaxField: { zh: "时间窗内最多次数", en: "Max attempts per window" },
+    cfgDprWinField: { zh: "时间窗长度", en: "Window length" },
+    cfgDprPartial: { zh: "两项要么都填、要么都留空（只填一项等于没设定）。", en: "Fill in both values or leave both blank (one value alone counts as not set)." },
     cfgXlColWhen: { zh: "何时显示", en: "When to show" },
     cfgXlColZh: { zh: "中文句子", en: "Chinese sentence" },
     cfgXlColEn: { zh: "英文句子", en: "English sentence" },
@@ -6020,6 +6175,11 @@
     cfgHubRule: { zh: "排序规则", en: "Ordering" },
     cfgHubRuleNewest: { zh: "最新入驻", en: "Newest first" },
     cfgHubRuleRotate: { zh: "每日轮换", en: "Rotate daily" },
+    cfgHubPin: { zh: "机构招募卡常驻", en: "Keep recruitment card" },
+    cfgHubPinNone: { zh: "— 不常驻（未设定）—", en: "— off (not set) —" },
+    cfgHubPinAbove: { zh: "显示在机构列表上方", en: "Above the provider list" },
+    cfgHubPinBelow: { zh: "显示在机构列表下方", en: "Below the provider list" },
+    cfgHubPinHint: { zh: "已有机构时是否仍显示招募入驻卡；卡片文案与跳转在「Hub 招募卡」里设（合规档）。未设定＝只在没有机构时显示。", en: "Whether the provider-recruitment card stays visible once providers exist. Its text and link are set under Hub recruitment card (compliance tier). Not set = shown only when there are no providers." },
     cfgHubNone: { zh: "— 未选 —", en: "— not chosen —" },
     cfgHubOrder: { zh: "板块顺序", en: "Section order" },
     cfgHubOrderInstFirst: { zh: "机构在上，商城在下", en: "Institutions first, then mall" },
@@ -6365,9 +6525,6 @@
     tplErrNotSet: { zh: "版式配置尚未开放，暂不能更换。", en: "Layouts are not open for selection yet." },
     tplErrGeneric: { zh: "保存失败，请稍后再试。", en: "Could not save. Please try again later." },
     bk4Picked: { zh: "已选：{v}", en: "Selected: {v}" },
-    bk4Change: { zh: "改", en: "Change" },
-    bk4PrevWeek: { zh: "上一周", en: "Previous week" },
-    bk4NextWeek: { zh: "下一周", en: "Next week" },
     bk4Today: { zh: "今天", en: "Today" },
     bk4AskBusy: { zh: "{t} 这个时间没有人有空。", en: "No one is free at {t}." },
     bk4AskPast: { zh: "{t} 这个时间已经过了。", en: "{t} has already passed." },
@@ -6376,24 +6533,23 @@
     bk4GoNextDay: { zh: "看 {d}", en: "See {d}" },
     bk4DayClosed: { zh: "这天休息。", en: "Closed on this day." },
     bk4TodayOver: { zh: "今天可约的时间都过了。", en: "There are no more times left today." },
-    bk4SecAm: { zh: "上午", en: "Morning" },
-    bk4SecPm: { zh: "下午", en: "Afternoon" },
-    bk4SecEve: { zh: "晚上", en: "Evening" },
     bk4MoreTimes: { zh: "更多时间", en: "More times" },
     bk4LessTimes: { zh: "收起", en: "Show fewer" },
     bk4LastStaff: { zh: "您上次约的", en: "Booked last time" },
     bk4StaffMore: { zh: "看详细介绍", en: "See full profile" },
-    bk4NotFree: { zh: "不可约", en: "not available" },
-    bk4StaffTip: { zh: "您选的时间是 {t}（下面金色的）。想约哪位，直接点这位的时间；别的时间也可以点。", en: "Your time is {t} (highlighted). Tap a time under anyone you like; other times work too." },
     bk4Auto: { zh: "由健康服务机构安排", en: "Let the organization arrange it" },
     bk4AutoHint: { zh: "拿不定主意就点这里。机构安排一位有空的，约好后告诉您是谁。", en: "Not sure? Tap here. The organization will assign someone who is free and tell you who it is." },
     bk4AutoNone: { zh: "这个时间机构安排不了，请在上面选一位", en: "The organization cannot arrange this time. Please choose someone above." },
-    bk4StaffFoot: { zh: "灰色表示这个时间约不了。照片与介绍由健康服务机构填写。", en: "Grey times are not available. Photos and profiles are provided by the organization." },
     bk4SumService: { zh: "项目", en: "Service" },
     bk4SumTime: { zh: "时间", en: "Time" },
     bk4TipPreauth: { zh: "温馨提示：用银行卡付款，款项先冻结，服务完成后才扣款，对您更有保障。PayNow、Link 付款时直接扣款。付款方式由您选择。", en: "Good to know: when you pay by card, the amount is held first and charged only after the service, which protects you better. PayNow and Link are charged when you pay. The payment method is your choice." },
     bk4TipCancel: { zh: "用银行卡付：开始前取消，冻结的钱全部放回。PayNow、Link：取消后要申请退款。", en: "By card: cancel before the start and the full hold is released. PayNow and Link: request a refund after cancelling." },
     bk4TipImmediate: { zh: "这笔款项会在付款时直接扣取。", en: "This payment is charged when you pay." },
+    bk4PmCard: { zh: "银行卡", en: "Card" },
+    bk4PmPayNow: { zh: "PayNow", en: "PayNow" },
+    bk4PmGrabPay: { zh: "GrabPay", en: "GrabPay" },
+    bk4RowShopVoucher: { zh: "店铺券", en: "Shop voucher" },
+    bk4RowPointsUsed: { zh: "点数折扣", en: "Points used" },
     bk4TipFinal: { zh: "实际付多少以付款页为准。", en: "The payment page shows the final amount." },
     bk4GoPay: { zh: "确认预约，去付款", en: "Confirm and pay" },
     bk4Go: { zh: "确认预约", en: "Confirm booking" },
@@ -6403,9 +6559,9 @@
     bk4RecoverHint: { zh: "有可恢复的点数", en: "Points can be restored" },
     bk4SignedInAs: { zh: "当前登录", en: "Signed in as" },
     bk4SwitchAccount: { zh: "切换账号", en: "Switch account" },
-    bk4HoursToday: { zh: "营业时间：今天 {t}，看整周", en: "Hours: today {t}, see the week" },
-    bk4HoursTodayClosed: { zh: "营业时间：今天休息，看整周", en: "Hours: closed today, see the week" },
-    bk4HoursNotSet: { zh: "营业时间：今天未设置，看整周", en: "Hours: not set for today, see the week" },
+    bk4HoursToday: { zh: "今天 {t} 营业", en: "Open today {t}" },
+    bk4HoursTodayClosed: { zh: "今天休息", en: "Closed today" },
+    bk4HoursNotSet: { zh: "今天营业时间未设置", en: "Today's hours not set" },
     bk4Star1: { zh: "很不满意", en: "Very poor" },
     bk4Star2: { zh: "不太满意", en: "Poor" },
     bk4Star3: { zh: "一般", en: "Fair" },
@@ -6425,8 +6581,7 @@
     bk4Step4: { zh: "确认预约", en: "Confirm" },
     bk4PickServiceFirst: { zh: "先选服务项目", en: "Choose a service first" },
     bk4Minutes: { zh: "{n} 分钟", en: "{n} min" },
-    bk4LoginForTime: { zh: "登录后可以看时间、继续预约，已选的项目会保留。", en: "Log in to see times and continue. Your choice is kept." },
-    bk4TimeTip: { zh: "先选您方便的时间，灰色的已过或没有人有空，点一下可以看最近有空的。", en: "Choose a time that suits you. Grey times have passed or no one is free; tap one to see the nearest free times." },
+    bk4LoginForTime: { zh: "登录后就能看空位、继续预约，刚选的项目会保留。", en: "Log in to see open times and keep booking. The service you picked stays." },
     bk4ErrRead: { zh: "时间没有读出来，请再试一次。", en: "The times could not be loaded. Please try again." },
     bk4ErrNoTz: { zh: "这家机构还没有设定营业时区，暂时不能在线预约。", en: "This organization has not set its time zone yet, so online booking is not available." },
     bk4ErrDst: { zh: "这天的营业时间读不出来，请换一天看看。", en: "The business hours for this day could not be read. Please try another day." },
@@ -6450,10 +6605,10 @@
     regReferralFormatHint: { zh: "这个码格式不对，请核对；也可以留空继续注册。", en: "This code doesn't look right. Please check it, or leave it blank and continue signing up." },
     navHome: { zh: "首页", en: "Home" },
     navGroupBook: { zh: "预约", en: "Bookings" },
-    navGroupServices: { zh: "服务与价格", en: "Services & prices" },
-    navGroupTeam: { zh: "团队与时间", en: "Team & hours" },
+    navGroupServices: { zh: "服务项目", en: "Services" },
+    navGroupTeam: { zh: "团队", en: "Team" },
     navGroupGrowth: { zh: "获客", en: "Get customers" },
-    navHeadingSettings: { zh: "设置", en: "Settings" },
+    navHeadingSettings: { zh: "设置与帮助", en: "Settings & help" },
     dsSearchPh: { zh: "搜索：预约、服务、设置……", en: "Search: bookings, services, settings…" },
     dsSearchNone: { zh: "没有匹配的入口", en: "No matching page" },
     dsMore: { zh: "更多", en: "More" },
@@ -6523,7 +6678,7 @@
     tdShop_not_live: { zh: "还没上线", en: "Not live yet" },
     tdShopSteps: { zh: "还没上线 · 还差 {n} 步", en: "Not live yet · {n} steps left" },
     tdShop_suspended: { zh: "暂停或下架", en: "Paused or unlisted" },
-    tdShop_bookable_not_listed: { zh: "可约（不进找店目录）", en: "Bookable (not in the directory)" },
+    tdShop_bookable_not_listed: { zh: "可约（不在预约服务里展示）", en: "Bookable (not shown in Book a service)" },
     tdReasonSep: { zh: "；", en: "; " },
     tdReason_pending_review: { zh: "等平台审核", en: "Waiting for review" },
     tdReason_rejected: { zh: "审核未通过", en: "Application not approved" },
@@ -6534,7 +6689,7 @@
     tdReason_no_active_subscription: { zh: "没有有效订阅", en: "No active subscription" },
     tdReason_card_missing: { zh: "还没绑卡", en: "No card on file" },
     tdReason_non_public_account: { zh: "这是演示或内部账号", en: "This is a demo or internal account" },
-    tdReason_category_not_in_directory: { zh: "您所在的业态目前不在顾客端目录中展示，其他功能（预约管理、到店开单、二维码）照常可用。有疑问请在「技术支持」提交工单", en: "Your category isn’t currently shown in the customer directory; bookings, walk-in billing and QR codes work as usual. Questions? Submit a ticket under Support" },
+    tdReason_category_not_in_directory: { zh: "您所在的业态目前不在预约服务中展示，其他功能（预约管理、到店开单、二维码）照常可用。有疑问请在「帮助与工单」提交工单", en: "Your category isn’t currently shown in Book a service; bookings, walk-in billing and QR codes work as usual. Questions? Submit a ticket under Help & tickets" },
     tdReason_unknown: { zh: "其他原因", en: "Another reason" },
     tdD_shop_suspended: { zh: "原因见下。", en: "See reasons below." },
     agBriefLead: { zh: "刚才帮您看了一遍：", en: "I just checked your shop: " },
@@ -6565,7 +6720,7 @@
     obStepDone: { zh: "已完成 ✓", en: "Done ✓" },
     obStepNow: { zh: "现在做", en: "Now" },
     obStepLater: { zh: "稍后", en: "Later" },
-    obStepListed: { zh: "已上架：顾客现在能在目录里找到您。", en: "Listed: customers can now find you in the directory." },
+    obStepListed: { zh: "已上架：顾客现在能在预约服务里找到您。", en: "Listed: customers can now find you in Book a service." },
     obStepStop: { zh: "。", en: "." },
     obStepPostal: { zh: "填邮编后，顾客按区域找店时能找到您。", en: "Add your postal code so customers can find you by area." },
     obStepPostalGo: { zh: "去填邮编", en: "Add postal code" },
@@ -6574,9 +6729,95 @@
     obStepPayoutGo: { zh: "去开通", en: "Set up" },
     billingAcceptFirst: { zh: "请先勾选订阅条款，再点「开通」。", en: "Please tick the subscription terms first, then subscribe." },
     billingTrialOnCard: { zh: "新机构体验价：首 {months} 个月每月 S${price}，之后按所选档位续费。", en: "New-organisation trial: S${price} a month for the first {months} months, then renews at the plan you chose." },
+    payoutStNotStartedPayoutNotReadyDesc: { zh: "还没开通收款：顾客现在预约后到店付款。开通收款后，顾客可以在线付款，预约更稳。", en: "Payouts aren’t set up yet: customers pay at your venue for now. Set up payouts so customers can pay online and bookings are more secure." },
+    wkOrderPayoutNotReadyNote: { zh: "还没开通收款，扫码付款暂时用不了。先用店里平常的收款方式收款；开通收款后，这里会出现扫码付款。", en: "Scan-to-pay isn’t available until payouts are set up. Take payment your usual way for now — scan-to-pay will show up here once payouts are set up." },
+    wkOrderGoSetup: { zh: "去开通", en: "Set up" },
     tdNoPermissionsYet: { zh: "您的岗位还没有开通功能，所以这里暂时没有事项。需要用到时，请告诉店里的负责人，由他联系我们开通。", en: "Your role doesn't have any features turned on yet, so there's nothing here for now. If you need them, ask your shop owner to contact us." },
     tdBtnLook: { zh: "打开看看", en: "Open to look" },
     tdCantOpenNow: { zh: "暂时打不开，稍后再试。", en: "Can’t open this right now. Please try again later." },
+    navZoneService: { zh: "服务", en: "Service business" },
+    navZoneProducts: { zh: "商品", en: "Products" },
+    navZoneFinance: { zh: "财务", en: "Finance" },
+    navBottomMoney: { zh: "收款", en: "Payments" },
+    navCustomers: { zh: "客户", en: "Customers" },
+    navPositions: { zh: "岗位与职务", en: "Roles & positions" },
+    navInventory: { zh: "库存", en: "Inventory" },
+    navGroupSales: { zh: "销售", en: "Sales" },
+    navRetail: { zh: "门店零售", en: "In-store retail" },
+    navSoon: { zh: "开发中", en: "In development" },
+    soonWhatLabel: { zh: "这个模块管什么：", en: "What it will do: " },
+    soonWhenLabel: { zh: "哪一版上：", en: "Coming in: " },
+    soonNote: { zh: "现在还不能操作；上线后这里会换成正式页面，位置不动。", en: "Not available yet. When it ships, this page is replaced by the real one — same place." },
+    soonCustomersWhat: { zh: "集中看你店里的顾客：谁来过、预约过什么、哪些是你自己邀约来的。", en: "See your customers in one place: who visited, what they booked, and which ones you invited." },
+    soonCustomersWhen: { zh: "第 3 版", en: "Version 3" },
+    soonPositionsWhat: { zh: "按店里的岗位和职务设置每个人能看、能做什么；平台给一套标准岗位，你也可以自己定义。", en: "Set what each person can see and do by role and position. A standard set is provided and you can define your own." },
+    soonPositionsWhen: { zh: "待定（已登记，排在后面）", en: "To be scheduled" },
+    soonInventoryWhat: { zh: "管店里的货：进了多少、卖了多少、还剩多少。", en: "Track stock: what came in, what sold, what is left." },
+    soonInventoryWhen: { zh: "第 4 版", en: "Version 4" },
+    soonRetailWhat: { zh: "在店里卖货时开单、收款、扣库存。", en: "Ring up in-store product sales, take payment and update stock." },
+    soonRetailWhen: { zh: "第 4 版", en: "Version 4" },
+    cfgCancelAutoRefundFrozen: { zh: "已冻结：取消团课后自动退款的总开关目前没有程序在读它，改它不会有任何效果，所以这里不提供输入框。接上执行方后再开放。（冻结登记 F241）", en: "Frozen: nothing reads this master switch for automatic refunds on cancelled classes yet, so changing it would have no effect and it is read-only here. It opens up once the refund job is wired in. (Freeze register F241)" },
+    cfgAutoPartLabel: { zh: "商城点数 · 按成本自动参与", en: "Mall points · automatic participation by cost" },
+    cfgAutoPartNotice: { zh: "打开后，系统每天按商品成本和毛利自动决定哪些商品参与点数折扣、哪些撤下；默认折扣比例用于自动参与的商品。打开前须先设好：默认折扣比例、单笔折扣上限、成本失败阈值、连续零结果窗口，否则系统不接受。留空＝未设定＝不自动参与。运营提出，财务核准后生效。", en: "When on, the system decides every day from product cost and margin which products take part in points discounts and which are withdrawn; the default discount rate applies to products it adds. Before turning it on, set the default discount rate, the per-order discount cap, the cost-failure threshold and the zero-result window, or the system rejects it. Blank = not set = no automatic participation. Proposed by operations and approved by finance before it takes effect." },
+    cfgAutoPartEnField: { zh: "自动参与总开关", en: "Automatic participation switch" },
+    cfgAutoPartUnset: { zh: "未设定（不自动参与）", en: "Not set (no automatic participation)" },
+    cfgAutoPartOn: { zh: "开（每天按成本自动判定）", en: "On (decided daily from cost)" },
+    cfgAutoPartOff: { zh: "关（不自动参与）", en: "Off (no automatic participation)" },
+    cfgAutoPartRatioField: { zh: "默认折扣比例（自动参与的商品）", en: "Default discount rate (for automatically added products)" },
+    cfgAutoPartRatioUnsetNote: { zh: "留空＝未设定（填 0 不被接受）；不能超过单笔折扣上限", en: "Blank = not set (0 is not accepted); cannot exceed the per-order discount cap" },
+    cfgAutoPartConfirmOn: { zh: "确认打开「按成本自动参与」？打开后系统每天自动调整参与点数折扣的商品，影响客户看到的折扣。财务核准后才生效。", en: "Turn on automatic participation by cost? The system will adjust which products take part in points discounts every day, which changes the discounts customers see. It takes effect only after finance approves." },
+    cfgKeeperLabel: { zh: "预约服务首页 · 管家条", en: "Book-a-service home · keeper bar" },
+    cfgKeeperNotice: { zh: "预约服务首页标题下的一句问候和几个快捷选项（不调 AI）。时段按用户手机或电脑的本地时间：从「早上开始」到「下午开始」之前是早上，到「晚上开始」之前是下午，其余（含半夜）算晚上。已登录那几句要写 {name}，显示时换成用户的称呼；没填称呼的用户看未登录那句。快捷选项点了进对应类目页（按类目筛，不填进输入框），类目只列健康生活已开放的类（服务端判定）。整张卡全空＝未设定，首页不出管家条；只填一部分不能保存。", en: "A greeting and a few quick options under the title of the Book-a-service home page (no AI). Periods follow the user's local device time: from \"Morning starts\" until \"Afternoon starts\" is morning, until \"Evening starts\" is afternoon, everything else (including after midnight) is evening. Signed-in lines must contain {name}, which is replaced by the user's display name; users without a display name see the not-signed-in line. A quick option opens that category page (filtered by category, not used as a search term); only open lifestyle categories are listed (decided by the server). An empty card = not set, and the home page shows no keeper bar; a partly filled card cannot be saved." },
+    cfgKeeperMorningStart: { zh: "早上开始", en: "Morning starts" },
+    cfgKeeperAfternoonStart: { zh: "下午开始", en: "Afternoon starts" },
+    cfgKeeperEveningStart: { zh: "晚上开始", en: "Evening starts" },
+    cfgUnitOClock: { zh: "点（0–23）", en: "o'clock (0–23)" },
+    cfgKeeperPMorning: { zh: "早上", en: "Morning" },
+    cfgKeeperPAfternoon: { zh: "下午", en: "Afternoon" },
+    cfgKeeperPEvening: { zh: "晚上", en: "Evening" },
+    cfgKeeperWSignedIn: { zh: "已登录（含 {name}）", en: "Signed in (with {name})" },
+    cfgKeeperWGuest: { zh: "未登录", en: "Not signed in" },
+    cfgKeeperQuickField: { zh: "快捷选项", en: "Quick options" },
+    cfgKeeperColCategory: { zh: "类目", en: "Category" },
+    cfgKeeperColZh: { zh: "中文名", en: "Chinese label" },
+    cfgKeeperColEn: { zh: "英文名", en: "English label" },
+    cfgKeeperOptSpa: { zh: "SPA", en: "SPA" },
+    cfgKeeperQuickHint: { zh: "每行一个选项；行的上下顺序就是首页的显示顺序；类目不能重复。类目只列首页「健康生活」栏已开放的类（由服务端判定，和首页分类同一来源），所以条数最多就是已开放的类数。", en: "One option per row; the row order is the display order on the home page; categories must be unique. Only categories open in the home page \"Lifestyle\" column are listed (decided by the server, same source as the home page categories), so there can be at most one option per open category." },
+    cfgKeeperUnsetState: { zh: "未设定（不出快捷选项）", en: "Not set (no quick options)" },
+    cfgKeeperPartial: { zh: "要么整张卡全空（未设定），要么三个时间和六句中英文全部填齐。", en: "Either leave the whole card empty (not set) or fill in all three times and all six lines in both languages." },
+    cfgKeeperOrder: { zh: "三个时间要是 0–23 的整数，并且从小到大：早上开始 < 下午开始 < 晚上开始。", en: "The three times must be whole hours 0–23 in ascending order: morning < afternoon < evening." },
+    cfgKeeperNeedName: { zh: "已登录的那几句必须含 {name}。", en: "Signed-in lines must contain {name}." },
+    cfgKeeperCatsLoadFailed: { zh: "类目清单没读到（要问服务端哪些类已开放），快捷选项暂时选不了；请刷新再试。", en: "Could not load the category list (open categories come from the server), so quick options cannot be chosen yet; please refresh and try again." },
+    cfgMemberDiscAutosyncLabel: { zh: "会员折扣率·核准后自动改 Shopify 折扣", en: "Member discount rate · change Shopify discounts automatically after approval" },
+    cfgMemberDiscAutosyncNotice: { zh: "开启后：会员折扣率经「运营提出、财务核准」生效，系统会自己把 Shopify 里对应的自动折扣改成新比例（只改百分比，不新建、不删除、不改适用范围），改完回读核对一致才恢复网页会员价；任何一步不对就保持暂停并告警，不会自动重试。须同时打开「会员价自动核对·写商城开关」，并设好下面的比例区间。", en: "When on: once a member discount rate is approved (proposed by operations, approved by finance), the system changes the matching Shopify automatic discounts to the new rate itself (percentage only; no create, delete or scope change) and restores the web member price only after a read-back check matches. If any step is off it stays paused and alerts, with no automatic retry. The member-price check write switch must be on too, and the rate range below must be set." },
+    cfgB3UnsetMemberDiscAutosync: { zh: "未设定（不自动改，须人工去店铺改折扣）", en: "Not set (no automatic change; edit the store discounts by hand)" },
+    cfgB3MemberDiscAutosyncOn: { zh: "开（核准后自动改）", en: "On (changes automatically after approval)" },
+    cfgB3MemberDiscAutosyncOff: { zh: "关（不自动改）", en: "Off (no automatic change)" },
+    cfgMemberDiscAutosyncConfirmOn: { zh: "打开后，之后每一次核准的会员折扣率都会自动改到线上商城的折扣。请确认下面的比例区间已设好，且最近一次核对记录是「一致」。", en: "Once on, every member discount rate you approve from now on will be applied to the live store automatically. Confirm the rate range below is set and the latest check record says consistent." },
+    cfgMemberDiscRangeLabel: { zh: "会员折扣率·自动同步允许的区间", en: "Member discount rate · range allowed for automatic sync" },
+    cfgMemberDiscRangeNotice: { zh: "自动改 Shopify 折扣时，新比例必须落在这个区间内，否则不改并告警。两端都要填；任何一端留空＝未设定＝不自动改。", en: "When changing Shopify discounts automatically, the new rate must fall inside this range, otherwise nothing changes and an alert is raised. Fill both ends; leaving either blank means not set and no automatic change." },
+    cfgMemberDiscRangeMinField: { zh: "下限（折扣率）", en: "Lower limit (discount rate)" },
+    cfgMemberDiscRangeMaxField: { zh: "上限（折扣率）", en: "Upper limit (discount rate)" },
+    cfgMemberDiscRangeUnsetNote: { zh: "留空＝未设定＝不自动改折扣（填 0 不被接受）", en: "Blank = not set = no automatic discount change (0 is not accepted)" },
+    cfgSyncHaltedTitle: { zh: "⚠️ 自动同步已停：折扣被改动了不该改的字段", en: "⚠️ Automatic sync halted: a discount field that should not change was changed" },
+    cfgSyncHaltedHow: { zh: "网页会员价保持暂停。请按快照在 Shopify 后台把那条折扣改回；然后先把本总开关改成「关」（运营提出、财务核准），再改成「开」（再次提出、核准），才会恢复自动同步（总开关现在本来就是开，界面不接受「开→开」，所以必须先关后开）。", en: "Web member prices stay paused. Restore that discount in Shopify from the snapshot; then set this master switch to Off (proposed by operations, approved by finance) and back to On (proposed and approved again) to resume automatic sync (the switch is already On and the form rejects On-to-On, so it must go Off first)." },
+    cfgSyncHaltedWhy: { zh: "原因（哪条折扣、哪个字段、写前→写后）：", en: "Reason (which discount, which field, before → after): " },
+    cfgSyncStateLoadFailed: { zh: "读不到自动同步的运行状态，请刷新再试（读不到不等于没停）", en: "Cannot read the automatic sync state. Refresh and retry (not being able to read does not mean it has not halted)" },
+    shopContactFabTitle: { zh: "联系店家", en: "Contact the store" },
+    shopContactCall: { zh: "拨打电话", en: "Call" },
+    shopContactWhatsapp: { zh: "WhatsApp 聊天", en: "Chat on WhatsApp" },
+    shopContactClose: { zh: "关闭", en: "Close" },
+    pubContactHeading: { zh: "对外联系方式", en: "Public contact details" },
+    pubContactIntro: { zh: "打开后，下面的号码会公开显示在您的店铺页，顾客点右下角按钮即可直接联系您；不打开则店铺页不显示联系按钮。这里与上面的注册联系人是两回事，注册联系人不会公开。", en: "When switched on, the numbers below are shown publicly on your store page and customers can reach you with the button at the bottom right. When off, the store page shows no contact button. This is separate from the registration contact above, which is never made public." },
+    pubContactPhoneLabel: { zh: "电话", en: "Phone" },
+    pubContactWhatsappLabel: { zh: "WhatsApp 号码", en: "WhatsApp number" },
+    pubContactPlaceholder: { zh: "+国家码 号码", en: "+country code number" },
+    pubContactEnableLabel: { zh: "在店铺页显示联系按钮", en: "Show the contact button on my store page" },
+    pubContactSaved: { zh: "已保存。", en: "Saved." },
+    pubContactErrPhone: { zh: "电话格式不对：须以 + 和国家码开头，只含数字，最多 15 位数字。", en: "Invalid phone number: start with + and the country code, digits only, at most 15 digits." },
+    pubContactErrWhatsapp: { zh: "WhatsApp 号码格式不对：须以 + 和国家码开头，只含数字，最多 15 位数字。", en: "Invalid WhatsApp number: start with + and the country code, digits only, at most 15 digits." },
+    pubContactErrNeedNumber: { zh: "要显示联系按钮，请至少填一个号码。", en: "To show the contact button, enter at least one number." },
+    pubContactLoadFailed: { zh: "读不到对外联系方式，请刷新页面再试。", en: "Could not load the public contact details. Please refresh and try again." },
   };
   // <<<END_OS_L10N_GENERATED>>>
 
@@ -6962,6 +7203,8 @@ const TAB_ENTRY = {
   pausedpreauth: 'sfk-admin-paused-preauth',
   // TD-531 S1c：推广要约审核（可见与否由服务端入口清单决定；运营岗持 promo.offer.review）
   promoreview: 'sfk-admin-promo-offer-review',
+  // TD-399：机构图片下架／恢复（可见与否由服务端入口清单决定；运营岗持 institution.image.moderate）
+  instimages: 'sfk-admin-institution-images',
   // TD-1193：独任例外授岗的事后独立复核（可见与否由服务端入口清单决定）
   positionreview: 'sfk-admin-position-review',
   // TD-1363：座位计费开启前预演（可见与否由服务端入口清单决定；看＝config.revenue.view，生成＝config.revenue.propose）
@@ -7296,6 +7539,7 @@ const TABS = [
   { id: 'seatpreview', label: osT('seatPrevTab'), minRole: 'support' },   // TD-1363：角色只是粗筛，能不能看见由岗位（入口清单）定
   { id: 'positionreview', label: osT('posReviewTitle'), minRole: 'support' },   // TD-1193：角色只是粗筛，能不能看见由岗位（入口清单）定
   { id: 'promoreview', label: osT('promoReviewTitle'), minRole: 'support' },   // 角色只是粗筛：能不能看见由岗位（入口清单）定
+  { id: 'instimages', label: osT('instImgTitle'), minRole: 'support' },   // TD-399：能不能看见由岗位（入口清单）定
   // TD-414／TD-372：季度权限复核。看＝audit.view（审计岗、负责人岗）；判权在 fn_access_review_*。
   //   ⚠️ 审计岗⛔ 持全部后台权限 ⇒ tabVisible 里按 state.auditView 单独放行（与机构页同一做法）
   { id: 'accessreview', label: osT('adminTabAccessReview'), minRole: 'support' },
@@ -7473,6 +7717,7 @@ function renderTab(tab) {
   else if (tab === 'visitorreward') renderVisitorRewardTab(el);   // TD-1835
   else if (tab === 'pausedpreauth') renderPausedPreauthTab(el);
   else if (tab === 'promoreview') renderPromoReviewTab(el);
+  else if (tab === 'instimages') renderInstImagesTab(el);
   else if (tab === 'positionreview') renderPositionReviewTab(el);
   else if (tab === 'seatpreview') renderSeatPreviewTab(el);
   else if (tab === 'accessreview') renderAccessReviewTab(el);
@@ -8732,6 +8977,73 @@ async function renderPromoReviewTab(el, status, page, notice) {
 }
 // ==================== TD-531 S1c 结束 ====================
 
+// ==================== TD-399 机构图片（下架／恢复）====================
+// 判权与状态流转在服务端（sfk-admin-institution-images → fn_institution_image_set_status）；界面按钮只是显隐。
+const INST_IMG_ERROR_LABEL = { REASON_REQUIRED: 'promoReviewReasonRequired', NOT_ACTIVE: 'instImgStateChanged', NOT_REMOVED: 'instImgStateChanged', LOGO_ALREADY_SET: 'instImgLogoAlreadySet' };
+function instImagesRowHtml(m) {
+  const removed = m.status === 'removed';
+  const replaced = m.removed_reason === 'replaced_by_owner' || m.removed_reason === 'removed_by_owner';
+  return `<tr data-inst-img="${escapeHtml(String(m.id))}">
+    <td>${m.public_url ? `<img src="${escapeHtml(m.public_url)}" alt="" style="max-width:180px;max-height:110px" />` : '-'}</td>
+    <td>${escapeHtml(osT(m.kind === 'logo' ? 'instImgKindLogo' : 'instImgKindGallery'))}</td>
+    <td>${escapeHtml(osT(removed ? 'instImgStatusRemoved' : 'instImgStatusActive'))}${removed && m.removed_reason ? `<br><span class="muted">${escapeHtml(m.removed_reason)}</span>` : ''}</td>
+    <td class="muted">${m.created_at ? formatDate(m.created_at) : '-'}</td>
+    <td>${removed ? (replaced ? '' : `<button data-inst-img-act="restore">${escapeHtml(osT('instImgRestore'))}</button>`)
+      : `<input type="text" class="inst-img-reason" placeholder="${escapeHtml(osT('promoReviewReasonPh'))}" style="min-width:180px" />
+         <button class="ghost-btn" data-inst-img-act="remove">${escapeHtml(osT('instImgRemove'))}</button>`}
+      <span class="status inst-img-status"></span></td></tr>`;
+}
+function instImagesListHtml(institutions) {
+  const list = Array.isArray(institutions) ? institutions : [];
+  if (!list.length) return `<p class="muted">${escapeHtml(osT('promoReviewEmpty'))}</p>`;
+  return list.map((i) => `<h3>${escapeHtml(i.name || '-')}</h3>${(i.images || []).length
+    ? `<table class="data-table"><tbody>${i.images.map(instImagesRowHtml).join('')}</tbody></table>`
+    : `<p class="muted">${escapeHtml(osT('promoReviewEmpty'))}</p>`}`).join('');
+}
+  // 机构图片：按名称或编号查找，下架须写理由，可恢复（TD-399 页签）
+async function renderInstImagesTab(el, query, notice) {
+  const q = typeof query === 'string' ? query : '';
+  el.innerHTML = `<section class="panel">
+    <h2>${escapeHtml(osT('instImgTitle'))}</h2>
+    <p class="cfg-notice">${escapeHtml(osT('instImgNotice'))}</p>
+    <div class="cfg-card-actions"><input type="text" id="instImgQuery" value="${escapeHtml(q)}" placeholder="${escapeHtml(osT('instImgSearchPh'))}" />
+      <button id="instImgSearch">${escapeHtml(osT('instImgSearch'))}</button></div>
+    <p class="status">${notice ? escapeHtml(osT(notice)) : ''}</p>
+    <div id="instImgList"></div>
+  </section>`;
+  const box = el.querySelector('#instImgList');
+  el.querySelector('#instImgSearch').addEventListener('click', () => renderInstImagesTab(el, el.querySelector('#instImgQuery').value));
+  if (!q.trim()) return;
+  box.innerHTML = `<p class="loading">${escapeHtml(osT('adminCommonLoading'))}</p>`;
+  let data;
+  try {
+    data = await callFn('sfk-admin-institution-images', { action: 'list', query: q.trim() });
+  } catch (e) {
+    box.innerHTML = `<p class="error">${escapeHtml(osT('adminCommonLoadFailed'))}${escapeHtml(e.message)}</p>`;
+    return;
+  }
+  box.innerHTML = instImagesListHtml(data?.institutions);
+  box.querySelectorAll('[data-inst-img]').forEach((tr) => {
+    const statusEl = tr.querySelector('.inst-img-status');
+    tr.querySelectorAll('[data-inst-img-act]').forEach((btn) => btn.addEventListener('click', async () => {
+      const act = btn.dataset.instImgAct;
+      const reason = (tr.querySelector('.inst-img-reason')?.value ?? '').trim();
+      statusEl.classList.remove('error');
+      if (act === 'remove' && !reason) { statusEl.classList.add('error'); statusEl.textContent = osT('promoReviewReasonRequired'); return; }
+      statusEl.textContent = osT('adminCommonSubmitting');
+      try {
+        await callFn('sfk-admin-institution-images', { action: act, imageId: tr.dataset.instImg, reason: reason || null });
+        renderInstImagesTab(el, q, 'promoReviewDone');
+      } catch (err) {
+        statusEl.classList.add('error');
+        const code = String(err?.message ?? '').split(':')[0].trim();
+        const key = Object.prototype.hasOwnProperty.call(INST_IMG_ERROR_LABEL, code) ? INST_IMG_ERROR_LABEL[code] : null;
+        statusEl.textContent = key ? osT(key) : osT('adminCommonFailed') + (err?.message ?? '');
+      }
+    }));
+  });
+}
+
 // ==================== TD-1193 授岗事后独立复核 ====================
 // 判权、自我复核、授岗人限制全在库函数；界面只显示服务端给的阶段与按钮（pending ⇒ 确认／建议撤销；recheck ⇒ 再复核通过）。
 const POS_REVIEW_ERROR_LABEL = {
@@ -9273,14 +9585,16 @@ function tkrGotoConfigKey(key) {
 let cfgSearchQuery = '';
 let cfgSearchTimer = null;
 let cfgSearchKeysBound = false;
+// TD-2006：标点（含「·」「・」「｜」「、」等 IME 输出）一律当分隔；匹配再放宽一档＝去掉全部空白后整串子串（中文标题里「A · B」与输入「A·B」「A B」都命中）
 function cfgSearchNorm(s) {
-  return String(s == null ? '' : s).normalize('NFKC').toLowerCase().replace(/[_.\-\/]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return String(s == null ? '' : s).normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}_]+/gu, ' ').replace(/\s+/g, ' ').trim();
 }
 function cfgSearchMatch(query, hay) {
   const q = cfgSearchNorm(query);
   if (!q) return true;
   const h = cfgSearchNorm(hay);
-  return q.split(' ').every((w) => h.includes(w));
+  if (q.split(' ').every((w) => h.includes(w))) return true;
+  return h.replace(/ /g, '').includes(q.replace(/ /g, ''));
 }
 function cfgSearchTargets(root) {
   const out = [];
@@ -9312,7 +9626,11 @@ function cfgSearchApply(root) {
   const cnt = document.getElementById('cfgSearchCount');
   if (cnt) cnt.textContent = active ? osT('cfgSearchCount').replace('{n}', () => shown).replace('{m}', () => targets.length) : '';
   const empty = document.getElementById('cfgSearchEmpty');
-  if (empty) empty.hidden = !(active && targets.length > 0 && shown === 0);
+  if (empty) {
+    empty.hidden = !(active && targets.length > 0 && shown === 0);
+    const msg = document.getElementById('cfgSearchEmptyMsg');   // TD-2006：空态显示实际搜的词，用户一眼看出是不是输入法把标点换了
+    if (msg) msg.textContent = osT('cfgSearchEmpty').replace('{q}', () => String(q).trim());
+  }
   return { shown, total: targets.length };
 }
 function cfgSearchSet(v, root) {
@@ -9324,10 +9642,11 @@ function cfgSearchSet(v, root) {
 function cfgSearchWire(el) {
   const inp = document.getElementById('cfgSearchInput');
   if (!inp) return;
-  inp.addEventListener('input', () => {
-    clearTimeout(cfgSearchTimer);
-    cfgSearchTimer = setTimeout(() => { cfgSearchQuery = inp.value; cfgSearchApply(el); }, 100);
-  });
+  let composing = false;   // TD-2006：输入法组词中（拼音／注音未上屏）不过滤，上屏（compositionend）后再按最终文字过滤
+  const fire = () => { clearTimeout(cfgSearchTimer); cfgSearchTimer = setTimeout(() => { cfgSearchQuery = inp.value; cfgSearchApply(el); }, 100); };
+  inp.addEventListener('compositionstart', () => { composing = true; });
+  inp.addEventListener('compositionend', () => { composing = false; fire(); });
+  inp.addEventListener('input', (e) => { if (composing || (e && e.isComposing)) return; fire(); });
   inp.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { clearTimeout(cfgSearchTimer); cfgSearchSet('', el); }
   });
@@ -10333,7 +10652,7 @@ const RF_STATUS_LABEL = {
   failed: osT('adminRfFilterFailed'), canceled: osT('refundStatusCanceled'),
 };
 const RF_FEE_LABEL = {
-  succeeded: osT('adminRfFeeSucceeded'), pending: osT('adminRfFeePending'),
+  succeeded: osT('adminRfFeeSucceeded'), pending: osT('adminRfFeePending'), processing: osT('adminRfFeePending'),
   failed: osT('adminRfFeeFailed'), not_applicable: osT('adminRfFeeNotApplicable'),
 };
 const RF_SGD = (v) => 'S$' + Number(v ?? 0).toFixed(2);
@@ -11707,6 +12026,18 @@ async function renderCsFeedbackTab(el, opts) {
   });
 }
 
+// TD-1187：对外客服邮箱读联系注册表 contact.addresses.support（platform_config，在职管理员可读）。
+//   与库侧 fn_contact_address_value_ok 同一把尺：class=external 且小写邮箱以 @sfkey.com 结尾；未设定(null)／读不到／不合规 ⇒ 返回 null，页面显示降级文案；⛔ 回落任何写死地址。
+async function csConvSupportAddress() {
+  try {
+    const { data, error } = await supabase.from('platform_config').select('value').eq('key', 'contact.addresses.support').maybeSingle();
+    if (error || !data) return null;
+    const v = data.value;
+    if (!v || v.class !== 'external' || typeof v.address !== 'string') return null;
+    if (!/^[a-z0-9][a-z0-9._+-]*@[a-z0-9.-]+$/.test(v.address) || !v.address.endsWith('@sfkey.com')) return null;
+    return v.address;
+  } catch (e) { return null; }
+}
 // ==== TD-594 WO-4 · 后台「客服会话」页 ====
 // 答复稿：docs/design/SFK_TD594_R7缺口答复_WO4与WO6_设计窗口_20261024.md 第一节。服务端：sfk-admin-cs-reply（list／read／reply／close）。
 // ① 列表只显示「用户号尾号＋最近消息时间＋状态」，⛔ 邮箱／昵称（服务端也不返回）；昵称与邮箱只在打开详情后显示，且服务端每次 read 都留痕。
@@ -11731,7 +12062,10 @@ function csConvOverdue(row, slaHours, nowMs) {
   const t = Date.parse(row.lastMessageAt);
   return !Number.isNaN(t) && (nowMs - t) > slaHours * 3600000;
 }
-function csConvListHtml(r, filter, nowMs) {
+function csConvDualNoteText(addr) {
+  return typeof addr === 'string' && addr ? osT('csAdminDualChannelNote').replace('{address}', () => addr) : osT('csAdminDualChannelNoteNoAddr');
+}
+function csConvListHtml(r, filter, nowMs, supportAddr) {
   const rows = r.rows || [];
   const sla = typeof r.slaHours === 'number' ? r.slaHours : null;
   const overdueCount = rows.filter((x) => csConvOverdue(x, sla, nowMs)).length;
@@ -11750,7 +12084,7 @@ function csConvListHtml(r, filter, nowMs) {
   return `
     <section class="panel">
       <h2>${escapeHtml(osT('csAdminTabTitle'))}</h2>
-      <p class="hint" id="csConvDualNote">${escapeHtml(osT('csAdminDualChannelNote'))}</p>
+      <p class="hint" id="csConvDualNote">${escapeHtml(csConvDualNoteText(supportAddr))}</p>
       <p class="hint" id="csConvPiiNote">${escapeHtml(osT('csAdminDetailShowsPii'))}</p>
       ${sla !== null && overdueCount > 0 ? `<p class="error" id="csConvSlaBar">${escapeHtml(osT('csAdminSlaOverdue').replace('{hours}', () => String(sla)))} · ${overdueCount}</p>` : ''}
       <form class="inline-form" id="csConvFilter">
@@ -11800,7 +12134,8 @@ async function renderCsConvTab(el, opts) {
     el.innerHTML = `<p class="error">${escapeHtml(osT('csAdminErrorLoad'))}</p>`;
     return;
   }
-  el.innerHTML = csConvListHtml(r, o.status, Date.now());
+  const supportAddr = await csConvSupportAddress();
+  el.innerHTML = csConvListHtml(r, o.status, Date.now(), supportAddr);
   el.querySelector('#csConvFilter').addEventListener('submit', (ev) => {
     ev.preventDefault();
     renderCsConvTab(el, { status: el.querySelector('#csConvStatus').value });
@@ -13183,6 +13518,29 @@ function cfgWibErr(v) {
   }
   return null;
 }
+// 〔TD-2068〕预约服务首页管家条卡：整卡全空 ⇒ 三块都写 null（库形状认的「未设定」，与 TD-1835 同口径）；填了一部分 ⇒ 早提示。
+//   口径与库内 fn_keeper_bar_ok／fn_keeper_bar_unset 及门户 keeperClean 同：三个整数小时 0–23 且早<下午<晚；六句中英齐，已登录句含 {name}；快捷选项至多 6 个。
+const CFG_KEEPER_P = ['morning', 'afternoon', 'evening'], CFG_KEEPER_W = ['signed_in', 'guest'];
+const cfgKeeperHours = (v) => ['morning_start', 'afternoon_start', 'evening_start'].map((k) => v?.slots?.[k] ?? null);
+const cfgKeeperLines = (v) => CFG_KEEPER_P.flatMap((pp) => CFG_KEEPER_W.flatMap((w) => ['zh', 'en'].map((l) => [w, v?.greetings?.[pp]?.[w]?.[l] ?? null])));
+function cfgKeeperFinalize(v) {
+  const hours = cfgKeeperHours(v), lines = cfgKeeperLines(v), quick = Array.isArray(v?.quick) && v.quick.length ? v.quick : null;
+  const o = { ...v };
+  if (hours.every((x) => x === null)) o.slots = null;
+  if (lines.every(([, x]) => x === null)) o.greetings = null;
+  if (!quick) o.quick = null;
+  return o;
+}
+function cfgKeeperErr(v) {
+  const hours = cfgKeeperHours(v), lines = cfgKeeperLines(v);
+  const none = hours.every((x) => x === null) && lines.every(([, x]) => x === null);
+  if (none) return v?.quick ? { msg: osT('cfgKeeperPartial') } : null;   // 全空＝未设定（只填快捷选项不算）
+  if (hours.some((x) => x === null) || lines.some(([, x]) => x === null)) return { msg: osT('cfgKeeperPartial') };
+  if (!hours.every((x) => Number.isInteger(x) && x >= 0 && x <= 23) || !(hours[0] < hours[1] && hours[1] < hours[2])) return { msg: osT('cfgKeeperOrder') };
+  if (lines.some(([w, x]) => w === 'signed_in' && !x.includes('{name}'))) return { msg: osT('cfgKeeperNeedName') };
+  // 〔12-13 设计窗口定 A〕快捷选项⛔ 写死条数上限：类目只能选已开放业态、不重复 ⇒ 条数天然受限；服务端按业态约束再核
+  return null;
+}
 function cfgCodesOverlap(v, other) {   // 〔TD-1042〕跨键交集：只比对另一键【当前已生效】的值；提交中尚未核准的值由服务端硬拦
   const mine = v && Array.isArray(v.codes) ? v.codes : [];
   const theirs = other && other.value && Array.isArray(other.value.codes) ? other.value.codes : [];
@@ -13280,6 +13638,24 @@ const CFG_SPEC = {
   'sfk_os.ai_credit_validity_months': {
     group: 'G', label: osT('cfgAiCreditValidityLabel'), notice: osT('cfgAiCreditNotice'),
     fields: [{ path: 'months', label: osT('cfgAiCreditValidityField'), type: 'T4P', unit: osT('cfgUnitMonths'), affects: 'revenue' }],
+  },
+  // 〔TD-399〕机构图片（照片张数按订阅档／单张字节／客户端压缩长边）。读取方：fn_os_image_config_int（张数判据在 fn_institution_image_add）、
+  //   sfk-os-institution-image（list 回三项给门户）。留空＝未设定＝null（⛔ 用 0 兼任）⇒ 上传被拒并提示未配置。影响存储成本 ⇒ revenue 档。
+  'os.images.max_gallery_by_tier': {
+    group: 'G', label: osT('cfgImgGalleryLabel'), notice: osT('cfgImgNotice'),
+    fields: [
+      { path: 'basic', label: osT('cfgImgTierBasic'), type: 'T4P', unit: osT('cfgUnitItems'), affects: 'institution' },
+      { path: 'pro', label: osT('cfgImgTierPro'), type: 'T4P', unit: osT('cfgUnitItems'), affects: 'institution' },
+      { path: 'enterprise', label: osT('cfgImgTierEnterprise'), type: 'T4P', unit: osT('cfgUnitItems'), affects: 'institution' },
+    ],
+  },
+  'os.images.max_bytes': {
+    group: 'G', label: osT('cfgImgBytesLabel'), notice: osT('cfgImgNotice'),
+    fields: [{ path: 'bytes', label: osT('cfgImgBytesField'), type: 'T4P', unit: osT('cfgImgUnitBytes'), affects: 'institution' }],
+  },
+  'os.images.max_edge_px': {
+    group: 'G', label: osT('cfgImgEdgeLabel'), notice: osT('cfgImgNotice'),
+    fields: [{ path: 'px', label: osT('cfgImgEdgeField'), type: 'T4P', unit: osT('cfgImgUnitPx'), affects: 'institution' }],
   },
   'sfk_os.ai_credit_expiry_reminder_days': {
     group: 'G', label: osT('cfgAiCreditReminderLabel'),
@@ -13986,6 +14362,29 @@ const CFG_SPEC = {
       { path: 'version', label: osT('cfgTrVersionField'), type: 'STR', affects: 'compliance' },
       { path: 'effective_from', label: osT('cfgTrEffectiveField'), type: 'DATE8', affects: 'compliance' },
       { path: 'published', label: osT('cfgTrPublishedField'), type: 'BOOL3', stateLabels: { unset: osT('cfgB3UnsetOff'), true: osT('cfgB3TrDocOn'), false: osT('cfgB3TrDocOff') }, affects: 'compliance' },
+    ],
+  },
+  // 〔TD-2068〕预约服务首页管家条（运营档，运营岗单人改）：三个分段点（时）＋六句问候中英＋快捷选项（类目代码＋中英名）。
+  //   读取方＝门户 keeperRead → 匿名读面 fn_public_keeper_bar（迁移 20261213020000）；整卡全空＝未设定＝首页不出管家条。医疗类由库内守卫拒（⛔ 在界面写死开放类清单）。
+  'directory.keeper_bar': {
+    group: 'O', label: osT('cfgKeeperLabel'), notice: osT('cfgKeeperNotice'), finalize: cfgKeeperFinalize, crossCheck: cfgKeeperErr,
+    fields: [
+      ...[['morning_start', 'cfgKeeperMorningStart'], ['afternoon_start', 'cfgKeeperAfternoonStart'], ['evening_start', 'cfgKeeperEveningStart']]
+        .map(([k, lk]) => ({ path: `slots.${k}`, label: osT(lk), type: 'T4', unit: osT('cfgUnitOClock'), affects: 'ops' })),
+      ...CFG_KEEPER_P.flatMap((pp) => CFG_KEEPER_W.flatMap((w) => [['zh', 'cfgMmgLangZh'], ['en', 'cfgMmgLangEn']].map(([l, ll]) => ({
+        path: `greetings.${pp}.${w}.${l}`, type: 'STRL', maxLen: 200, affects: 'ops',
+        label: `${osT({ morning: 'cfgKeeperPMorning', afternoon: 'cfgKeeperPAfternoon', evening: 'cfgKeeperPEvening' }[pp])} · ${osT(w === 'signed_in' ? 'cfgKeeperWSignedIn' : 'cfgKeeperWGuest')} · ${osT(ll)}` })))),
+      { path: 'quick', label: osT('cfgKeeperQuickField'), type: 'ROWS', affects: 'ops', keeperCats: true,
+        stateLabels: { unset: osT('cfgKeeperUnsetState') },
+        rows: { keyCol: 'category', list: true, hintKey: 'cfgKeeperQuickHint', cols: [
+          // 选项⛔ 写死开放类：与预约服务首页分类同一来源（CFG_KEEPER_CAT_ALL 逐个问服务端 fn_institution_medical_hidden，判非医疗的才列），渲染后异步填（cfgKeeperCatSchedule）；
+          //   没读到之前选项为空 ⇒ 存不进去（ROWS 校验 rowsOption），⛔ 退回全列。
+          { key: 'category', labelKey: 'cfgKeeperColCategory', kind: 'select', options: [],
+            optionLabelKeys: { tcm: 'industryTcm', massage: 'industryMassage', spa: 'cfgKeeperOptSpa', beauty: 'industryBeauty', hair_salon: 'industryHairSalon', gym: 'industryGym',
+              checkup_center: 'industryCheckupCenter', clinic: 'industryClinic', medical_aesthetics: 'industryMedicalAesthetics' }, required: true },
+          { key: 'zh', labelKey: 'cfgKeeperColZh', kind: 'text', maxlength: 20, required: true },
+          { key: 'en', labelKey: 'cfgKeeperColEn', kind: 'text', maxlength: 30, required: true },
+        ] } },
     ],
   },
   // 〔TD-904〕App 首页「Wellness Services」入口去向：按服务地区一行一条（通用 ROWS 控件的第一个接入者）。
@@ -14879,6 +15278,16 @@ const CFG_SPEC = {
     group: 'T', label: osT('cfgMallMinOrderLabel'), notice: osT('cfgMallMinOrderNotice'),
     fields: [{ path: 'amount_cents', label: osT('cfgMallMinOrderField'), type: 'CENTS', unit: { zh: 'SGD', en: 'SGD' }, affects: 'c_end', fieldNotice: osT('cfgMallMinOrderUnsetNote') }],
   },
+  // 🔴 TD-2007（达标线⑤）：商城点数「按成本自动参与」总开关＋默认折扣比例。读取方 sfk-mall-auto-participation（读 value.enabled／value.default_ratio）与 fn_td1925_auto_shape_check（enabled=true 须先设好 default_ratio、cap_ratio、auto_cost_fail_threshold、auto_zero_run_window，库里查）；
+  //   两字段路径逐字对应；留空＝null＝未设定＝不自动参与（⛔ 用 0 兼任：T2P 拒 0）。revenue 档 ⇒ 运营提出、财务核准；打开时二次确认。
+  'token_mall.auto_participation': {
+    group: 'T', label: osT('cfgAutoPartLabel'), notice: osT('cfgAutoPartNotice'),
+    fields: [
+      { path: 'enabled', label: osT('cfgAutoPartEnField'), type: 'BOOL3', stateLabels: { unset: osT('cfgAutoPartUnset'), true: osT('cfgAutoPartOn'), false: osT('cfgAutoPartOff') }, affects: 'revenue' },
+      { path: 'default_ratio', label: osT('cfgAutoPartRatioField'), type: 'T2P', affects: 'revenue', fieldNotice: osT('cfgAutoPartRatioUnsetNote') },
+    ],
+    submitConfirm: (nv) => (nv && nv.enabled === true ? osT('cfgAutoPartConfirmOn') : null),
+  },
   // 🔴 TD-607-7（键卡 2/8）：单笔折扣上限比例。读取方 fn_mall_config()（字段 ratio）；库守卫 (0,1]。null＝未设定＝整单不给折扣（⛔ 用 0 兼任：T2P 拒 0）；revenue 档 ⇒ 运营提出、财务核准。达标线⑤读取方交付前⛔ 签双签。
   'token_mall.cap_ratio': {
     group: 'T', label: osT('cfgMallCapRatioLabel'), notice: osT('cfgMallCapRatioNotice'),
@@ -14930,6 +15339,27 @@ const CFG_SPEC = {
     group: 'S', label: osT('cfgXlLabel'), notice: osT('cfgXlNotice'),
     submitConfirm: () => osT('cfgXlConfirm'),
     fields: [{ path: '', label: osT('cfgXlLabel'), type: 'XLINES', affects: 'c_end' }],
+  },
+  // 🔴 TD-1827（设计窗口 12-07 定）：删号预览按人频控。读取方＝库函数 fn_delete_preview_rate_check（迁移 20261208190000）；两项都是正整数才生效，否则＝未设定＝不限＋每天一条 config_not_set 提醒。
+  //   只限预览，⛔ 限真删。不涉钱，不用双人复核。⛔ 写默认／推荐值，⛔ 写死区间（区间不设；防设错靠提交确认）。
+  // 付款方式列表查询限流（operational）。读取方＝库函数 fn_pay_methods_rate_hit（同键），由 sfk-os-booking-payment-create 的 methods 动作调用。
+  'sfk_os.pay_methods_rate_limit': {
+    group: 'S', label: osT('cfgPmrLabel'), notice: osT('cfgPmrNotice'),
+    submitConfirm: () => osT('cfgPmrConfirm'),
+    crossCheck: (v) => ((v?.max_requests == null) !== (v?.window_seconds == null) ? { msg: osT('cfgErrPmrPair') } : null),
+    fields: [
+      { path: 'max_requests', label: osT('cfgPmrMaxField'), type: 'T4P', unit: osT('cfgUnitTimes'), affects: 'c_end' },
+      { path: 'window_seconds', label: osT('cfgPmrWindowField'), type: 'T4P', unit: osT('cfgUnitSeconds'), affects: 'c_end' },
+    ],
+  },
+  'account.delete_preview_rate_limit': {
+    group: 'S', label: osT('cfgDprLabel'), notice: osT('cfgDprNotice'),
+    submitConfirm: () => osT('cfgDprConfirm'),
+    crossCheck: (v) => ((v?.max_attempts == null) !== (v?.window_seconds == null) ? { msg: osT('cfgDprPartial') } : null),
+    fields: [
+      { path: 'max_attempts', label: osT('cfgDprMaxField'), type: 'T4P', unit: osT('cfgUnitTimes'), affects: 'c_end' },
+      { path: 'window_seconds', label: osT('cfgDprWinField'), type: 'T4P', unit: osT('cfgUnitSeconds'), affects: 'c_end' },
+    ],
   },
   // 🔴 TD-1562 会员商城礼包三张卡（收入档两张：运营提出、财务核准；文案卡合规档：运营窗口起草、设计窗口复查、负责人核准）。读取方＝库内 fn_member_mall_gift_offers／_claim（迁移 20261126110000），
   //   字段路径与库内形状触发器 fn_validate_member_mall_gift_shape 逐字相同；⛔ 写默认／推荐值，⛔ 写死区间。
@@ -15011,6 +15441,25 @@ const CFG_SPEC = {
     group: 'T', label: osT('cfgMallEnLabel'), notice: osT('cfgMallEnNotice'),
     fields: [{ path: 'enabled', label: osT('cfgMallEnField'), type: 'BOOL3', stateLabels: { unset: osT('cfgMallEnStateUnset'), true: osT('cfgMallEnStateOn'), false: osT('cfgMallEnStateOff') }, affects: 'c_end', fieldNotice: osT('cfgMallEnUnsetNote') }],
     submitConfirm: (nv) => (nv && nv.enabled === true ? osT('cfgMallEnConfirmOn') : null),
+  },
+  // TD-1169 会员价核对任务的写开关。读取方 sfk-member-price-check（enabled===true 才写店铺栏位；未设定＝关）。只在生产打开。
+  'token_mall.member_price_writer_enabled': {
+    group: 'T', label: osT('cfgMemberPriceWriterLabel'), notice: osT('cfgMemberPriceWriterNotice'),
+    fields: [{ path: 'enabled', label: osT('cfgFeatureEnabledField'), type: 'BOOL3', stateLabels: { unset: osT('cfgB3UnsetMemberPriceWriter'), true: osT('cfgB3MemberPriceWriterOn'), false: osT('cfgB3MemberPriceWriterOff') }, affects: 'c_end' }],
+    submitConfirm: (nv) => (nv && nv.enabled === true ? osT('cfgMemberPriceWriterConfirmOn') : null),
+  },
+  // TD-1169 第二段：核准后自动改 Shopify 折扣的总开关与比例区间。读取方 sfk-member-price-check／fn_member_discount_sync_next；收入参数档（运营提出、财务核准）。
+  'token_mall.member_discount_autosync_enabled': {
+    group: 'T', label: osT('cfgMemberDiscAutosyncLabel'), notice: osT('cfgMemberDiscAutosyncNotice'),
+    fields: [{ path: 'enabled', syncState: true, label: osT('cfgFeatureEnabledField'), type: 'BOOL3', stateLabels: { unset: osT('cfgB3UnsetMemberDiscAutosync'), true: osT('cfgB3MemberDiscAutosyncOn'), false: osT('cfgB3MemberDiscAutosyncOff') }, affects: 'c_end' }],
+    submitConfirm: (nv) => (nv && nv.enabled === true ? osT('cfgMemberDiscAutosyncConfirmOn') : null),
+  },
+  'token_mall.member_discount_policy_range': {
+    group: 'T', label: osT('cfgMemberDiscRangeLabel'), notice: osT('cfgMemberDiscRangeNotice'),
+    fields: [
+      { path: 'min_ratio', label: osT('cfgMemberDiscRangeMinField'), type: 'T2P', affects: 'c_end', fieldNotice: osT('cfgMemberDiscRangeUnsetNote') },
+      { path: 'max_ratio', label: osT('cfgMemberDiscRangeMaxField'), type: 'T2P', affects: 'c_end', fieldNotice: osT('cfgMemberDiscRangeUnsetNote') },
+    ],
   },
   // 🔴 TD-550 P 核心：奖励异常告警（只告警、⛔ 拦）。读取方 fn_reward_anomaly_sentinel()，字段路径与它读的逐字相同（check_td550p_config_ui_matches_reader.py）。
   //   留空＝未设定（null），0 是有意义的设定；revenue 档 ⇒ 运营提出、财务核准。
@@ -15587,6 +16036,22 @@ const CFG_SPEC = {
     fields: [
       { path: 'months', label: osT('cfgLicenseReverifyField'), type: 'T4P', unit: osT('cfgUnitMonths'),
         fieldNotice: osT('cfgLicenseReverifyUnset'), affects: 'institution' },
+    ],
+  },
+
+  // 🔴 TD-2122：基础设施钥匙到期提醒（运营档；安卓 Apple 登录 client secret 最长半年到期）。
+  //   ⭐ 读取方唯一一处 fn_infra_key_expiry_scan()（每天一次，只写告警），字段级读 first_days／second_days／unregistered_every_days。
+  //   T4P：留空＝null＝未设定（该项不提醒，并每日报「未设定」）；0／负数／小数被拒。运营档 ⇒ 放运营组 O（⛔ 进合规组 D，那组要走两步审批）。
+  'ops.infra_key_expiry_reminder': {
+    group: 'O', label: osT('cfgInfraKeyExpiryLabel'),
+    notice: osT('cfgInfraKeyExpiryNotice'),
+    fields: [
+      { path: 'first_days', label: osT('cfgInfraKeyExpiryFirst'), type: 'T4P', unit: osT('cfgUnitDays'),
+        fieldNotice: osT('cfgInfraKeyExpiryUnset'), affects: 'ops' },
+      { path: 'second_days', label: osT('cfgInfraKeyExpirySecond'), type: 'T4P', unit: osT('cfgUnitDays'),
+        fieldNotice: osT('cfgInfraKeyExpiryUnset'), affects: 'ops' },
+      { path: 'unregistered_every_days', label: osT('cfgInfraKeyExpiryUnreg'), type: 'T4P', unit: osT('cfgUnitDays'),
+        fieldNotice: osT('cfgInfraKeyExpiryUnset'), affects: 'ops' },
     ],
   },
 
@@ -16269,6 +16734,8 @@ const CFG_READONLY = {
   // `TD-1430`（11-21 设计窗口裁定）：每日回收作业 sfk-mall-sweep 不读本键（每笔已付未结算各报一条）⇒ 零读取方 ⇒ 只读「未接入」、不给输入框；
   //   接阈值另立 `TD-1431`（上线后；排期约束：接上读取方之前保持只读，运营不得被告知可配）。原编辑卡（TD-607-7 键卡 9/9）已移出 CFG_SPEC。
   'token_mall.sweep_alert_threshold': osT('cfgMallSweepNotice'),
+  // `TD-2007`（12-09）：机构取消团课自动退款总开关——校验函数零调用方、执行方未接，11-24 已冻结具名登记 `F241`（`TD-1516`／`TD-1595`）⇒ 只读「已冻结」、不给输入框；接执行方随 TD-1516 之后另票。
+  'sfk_os.institution_cancel_auto_refund': osT('cfgCancelAutoRefundFrozen'),
 };
 
 // ── 🔴 **刻意⛔ 不显示**的键 —— ⚠️ 必须带理由，⛔ 许静默省略 ──
@@ -16400,6 +16867,7 @@ function cfgRowsRowHtml(rs, key, d, ro) {
 /** 读回：全空的行跳过；行名重复 ⇒ 报错（⛔ 悄悄后者覆盖前者）；空的可选格不写进值。 */
 // ── 〔TD-1262〕Hub 首页版面卡：纯函数（渲染／读回／校验共用；形状与库内 fn_hub_* 对拍，⛔ 在此写死数值上下限）──
 const CFG_HUB_TYPES = ['institutions', 'mall'];            // 板块类型＝服务端契约枚举（固定两槽），⛔ 是运营参数
+const CFG_HUB_PINS = ['above', 'below'];                   // 〔TD-2044〕机构板块常驻招募卡位置＝服务端契约枚举；缺省＝未设定＝不常驻
 const CFG_HUB_RULES = ['newest', 'rotate_daily'];          // 机构板块的排序规则＝服务端契约枚举
 function cfgHubLocOk(x) {
   return !!x && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).length === 2
@@ -16417,8 +16885,9 @@ function cfgHubSectionsCheck(v) {
     if (r.type === 'institutions') {
       if (!Number.isInteger(r.item_count) || r.item_count < 1) return 'hubSections';
       if (!CFG_HUB_RULES.includes(r.rule)) return 'hubSections';
+      if ('recruit_pin' in r && !CFG_HUB_PINS.includes(r.recruit_pin)) return 'hubSections';   // 〔TD-2044〕
     } else {
-      if ('rule' in r) return 'hubSections';
+      if ('rule' in r || 'recruit_pin' in r) return 'hubSections';
       if ('item_count' in r && (!Number.isInteger(r.item_count) || r.item_count < 1)) return 'hubSections';
     }
   }
@@ -16444,6 +16913,7 @@ function cfgHubSectionsRead(node) {
     if (ty === 'institutions') {
       o.item_count = /^[0-9]+$/.test(cnt) ? Number(cnt) : (cnt === '' ? null : cnt);   // 非整数原样带进 check ⇒ 报错，⛔ 悄悄取整
       o.rule = g('.h-rule') || null;
+      if (g('.h-pin') !== '') o.recruit_pin = g('.h-pin');   // 〔TD-2044〕未选 ⇒ 不带键（＝未设定＝不常驻），⛔ 写空串／null
     } else if (cnt !== '') o.item_count = /^[0-9]+$/.test(cnt) ? Number(cnt) : cnt;
     out.push(o);
   }
@@ -16455,6 +16925,7 @@ function cfgHubSlotHtml(ty, cur, ro) {
   const loc = (cls, o) => `<input type="text" class="${cls}-zh" placeholder="${escapeHtml(osT('cfgHubZh'))}" value="${lc(o, 'zh')}" ${ro} /> <input type="text" class="${cls}-en" placeholder="${escapeHtml(osT('cfgHubEn'))}" value="${lc(o, 'en')}" ${ro} />`;
   const cnt = cur && Number.isInteger(cur.item_count) ? String(cur.item_count) : '';
   const rule = cur && typeof cur.rule === 'string' ? cur.rule : '';
+  const pin = cur && typeof cur.recruit_pin === 'string' ? cur.recruit_pin : '';   // 〔TD-2044〕
   return `<div class="cfg-hub-slot ${on ? '' : 'off'}" data-type="${ty}">
     <label class="cfg-hub-slot-h"><input type="checkbox" class="h-on" ${on ? 'checked' : ''} ${ro} /> ${escapeHtml(osT(ty === 'mall' ? 'cfgHubSlotMall' : 'cfgHubSlotInst'))}</label>
     <div class="cfg-hub-body">
@@ -16462,6 +16933,7 @@ function cfgHubSlotHtml(ty, cur, ro) {
       <div class="cfg-hub-row"><span class="cfg-hub-lbl">${escapeHtml(osT('cfgHubSeeAll'))}</span>${loc('h-all', cur && cur.see_all_label)}</div>
       <div class="cfg-hub-row"><span class="cfg-hub-lbl">${escapeHtml(osT('cfgHubItemCount'))}</span><input type="number" class="h-count" min="1" step="1" value="${escapeHtml(cnt)}" ${ro} />${ty === 'mall' ? `<span class="muted">${escapeHtml(osT('cfgHubCountOptional'))}</span>` : ''}</div>
       ${ty === 'institutions' ? `<div class="cfg-hub-row"><span class="cfg-hub-lbl">${escapeHtml(osT('cfgHubRule'))}</span><select class="h-rule" ${ro}><option value="">${escapeHtml(osT('cfgHubNone'))}</option>${CFG_HUB_RULES.map((r) => `<option value="${r}" ${r === rule ? 'selected' : ''}>${escapeHtml(osT(r === 'newest' ? 'cfgHubRuleNewest' : 'cfgHubRuleRotate'))}</option>`).join('')}</select></div>` : ''}
+      ${ty === 'institutions' ? `<div class="cfg-hub-row"><span class="cfg-hub-lbl">${escapeHtml(osT('cfgHubPin'))}</span><select class="h-pin" ${ro}><option value="">${escapeHtml(osT('cfgHubPinNone'))}</option>${CFG_HUB_PINS.map((x) => `<option value="${x}" ${x === pin ? 'selected' : ''}>${escapeHtml(osT(x === 'above' ? 'cfgHubPinAbove' : 'cfgHubPinBelow'))}</option>`).join('')}</select><span class="muted">${escapeHtml(osT('cfgHubPinHint'))}</span></div>` : ''}
     </div></div>`;
 }
 function cfgHubSectionsHtml(cur, id, ro) {
@@ -17035,6 +17507,8 @@ function cfgFieldInput(keyName, f, value, disabled, all) {
   const ro = disabled || f.readonly ? 'disabled' : '';
   if (f.refKey) cfgRefSchedule();
   if (f.type === 'TIERPCT' || f.type === 'TIERSET') cfgTierSchedule();
+  if (f.syncState) cfgSyncStateSchedule();   // TD-1169：自动同步已停（写后回读发现非目标字段被改）⇒ 卡上标红写明
+  if (f.keeperCats) cfgKeeperCatSchedule();   // TD-2068：快捷选项类目与首页分类同一来源，异步取
   if (f.type === 'CCYSET') cfgCcySchedule();   // TD-1111 R0-c3：币种选项异步取   // TD-550 P5：参考统计异步填
   if (f.licCatUse) licCatUseSchedule();   // TD-851 R6：已在用的类别代码异步填
   let control;
@@ -17332,6 +17806,50 @@ function cfgCcyFill() {
       for (const o of f.options) if (!have.has(o)) box.insertAdjacentHTML('beforeend', `<label><input type="checkbox" value="${escapeHtml(o)}" ${ro} /> ${escapeHtml(o)}</label>`);
       const hint = box.querySelector('.cfg-unset');
       if (hint) hint.textContent = !list ? osT('cfgTcsCcyLoadFailed') : (list.length ? '' : osT('cfgTcsCcyEmpty'));   // 读取失败／成功但清单为空：无论有没有已存值都要提示
+    });
+  });
+}
+// ---- TD-2068：管家条快捷选项的类目清单 —— 与预约服务首页「健康生活」栏同一来源：业态清单（与门户 BUSINESS_TYPES 同 9 个代码，TD-2076 挪后台后改读那里）
+//   逐个问服务端 fn_institution_medical_hidden(业态, null, null)，判非医疗的才列；任一问不到 ⇒ 选项留空（存不进去）＋提示，⛔ 退回全列 ----
+const CFG_KEEPER_CAT_ALL = ['clinic', 'tcm', 'checkup_center', 'massage', 'spa', 'beauty', 'hair_salon', 'medical_aesthetics', 'gym'];
+const CFG_KEEPER_KEY = 'directory.keeper_bar';
+// ---- TD-1169 第二段：自动同步「已停」红条（读 fn_admin_member_discount_sync_state；⛔ 只在日志里）----
+function cfgSyncStateHtml(st, loadFailed) {   // 纯函数：{status,detail,at} | null → 红条 html（无停 ⇒ 空串）；读不到 ⇒ 明说
+  if (loadFailed) return `<span class="cfg-notice-inline cfg-sync-state">${escapeHtml(osT('cfgSyncStateLoadFailed'))}</span>`;
+  if (!st || st.status !== 'halted') return '';
+  return `<div class="cfg-sync-halted" role="alert"><b>${escapeHtml(osT('cfgSyncHaltedTitle'))}</b> ${escapeHtml(osT('cfgSyncHaltedHow'))}<br>${escapeHtml(osT('cfgSyncHaltedWhy'))}${escapeHtml(String(st.detail ?? ''))}</div>`;
+}
+function cfgSyncStateSchedule() {
+  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function' || typeof supabase === 'undefined') return;
+  Promise.resolve(supabase.rpc('fn_admin_member_discount_sync_state')).then((r) => (r && !r.error ? { st: r.data ?? null, failed: false } : { st: null, failed: true }), () => ({ st: null, failed: true })).then((x) => {
+    document.querySelectorAll('.cfg-field[data-key="token_mall.member_discount_autosync_enabled"]').forEach((fd) => {
+      fd.querySelectorAll('.cfg-sync-halted, .cfg-sync-state').forEach((n) => n.remove());
+      fd.insertAdjacentHTML('afterbegin', cfgSyncStateHtml(x.st, x.failed));
+    });
+  });
+}
+let cfgKeeperCatPromise = null;
+function cfgKeeperCatOpen(results) {   // 纯函数：[{data,error}] 与 CFG_KEEPER_CAT_ALL 同序 ⇒ 开放类清单；任一出错或不是布尔 ⇒ null
+  if (!Array.isArray(results) || results.length !== CFG_KEEPER_CAT_ALL.length || results.some((r) => !r || r.error || typeof r.data !== 'boolean')) return null;
+  return CFG_KEEPER_CAT_ALL.filter((c, i) => results[i].data === false);
+}
+function cfgKeeperCatSchedule() {   // 读取失败不缓存（下一轮渲染重试）
+  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function' || typeof supabase === 'undefined') return;
+  if (!cfgKeeperCatPromise) cfgKeeperCatPromise = Promise.all(CFG_KEEPER_CAT_ALL.map((c) => Promise.resolve(supabase.rpc('fn_institution_medical_hidden', { p_business_type: c, p_tier: null, p_license_no: null })).catch((e) => ({ error: e }))))
+    .then(cfgKeeperCatOpen).catch(() => null);
+  cfgKeeperCatPromise.then((list) => {
+    if (!list) cfgKeeperCatPromise = null;
+    const col = CFG_SPEC[CFG_KEEPER_KEY].fields.find((x) => x.keeperCats).rows.cols[0];
+    col.options = list || [];
+    document.querySelectorAll('.cfg-field[data-key="' + CFG_KEEPER_KEY + '"] select.cfg-rows-in[data-c="category"]').forEach((sel) => {
+      const cur = sel.value, have = new Set([...sel.options].map((o) => o.value));
+      for (const o of col.options) if (!have.has(o)) sel.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(o)}"${o === cur ? ' selected' : ''}>${escapeHtml(osT(col.optionLabelKeys[o] || o))}</option>`);
+    });
+    document.querySelectorAll('.cfg-field[data-key="' + CFG_KEEPER_KEY + '"]').forEach((fd) => {   // 读不到：在卡上明说（⛔ 静默留空）
+      if (!fd.querySelector('select.cfg-rows-in[data-c="category"], .cfg-rows-add')) return;
+      let h = fd.querySelector('.cfg-keeper-cats');
+      if (!h) { fd.insertAdjacentHTML('beforeend', '<span class="cfg-notice-inline cfg-keeper-cats"></span>'); h = fd.querySelector('.cfg-keeper-cats'); }
+      h.textContent = list ? '' : osT('cfgKeeperCatsLoadFailed');
     });
   });
 }
@@ -19107,7 +19625,7 @@ async function renderConfigTab(el) {
       <label for="cfgSearchInput" class="muted">${escapeHtml(osT('cfgSearchLabel'))}</label>
       <input type="search" id="cfgSearchInput" autocomplete="off" placeholder="${escapeHtml(osT('cfgSearchPh'))}" value="${escapeHtml(cfgSearchQuery)}" />
       <span id="cfgSearchCount" class="muted" aria-live="polite"></span>
-      <p id="cfgSearchEmpty" class="hint" hidden>${escapeHtml(osT('cfgSearchEmpty'))} <button type="button" id="cfgSearchClear" class="link-btn">${escapeHtml(osT('cfgSearchClear'))}</button></p>
+      <p id="cfgSearchEmpty" class="hint" hidden><span id="cfgSearchEmptyMsg">${escapeHtml(osT('cfgSearchEmpty').replace('{q}', () => ''))}</span> <button type="button" id="cfgSearchClear" class="link-btn">${escapeHtml(osT('cfgSearchClear'))}</button></p>
     </div>
     <p id="cfgSaveBanner" class="status"></p>
     <div id="govCfgHost"></div>
